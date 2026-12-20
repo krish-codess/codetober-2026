@@ -1,45 +1,43 @@
 # CODETOBER 2026
 
-Independent projects, organized by the October day of their earliest available commit.
-Each `DAY-NN` folder may contain one or more standalone projects; the original project
-directories and their own instructions remain intact inside.
+One project per Codetober prompt. Each folder is named `DAYNN-PROMPT`, using the prompt's
+official day number, and is a standalone project. Missing days have not been built.
 
-## Projects by day
+## Projects
 
-| Folder | Projects |
+| Day | Prompt |
 |---|---|
-| [DAY-04](DAY-04/) | EMIT, PARSE, TRANSFORM, VALIDATE |
-| [DAY-05](DAY-05/) | SHIP |
-| [DAY-07](DAY-07/) | LAKE, MEASURE |
-| [DAY-08](DAY-08/) | VISION |
-| [DAY-09](DAY-09/) | INGEST |
-| [DAY-10](DAY-10/) | INFER, RENDER |
-| [DAY-12](DAY-12/) | ELT |
-| [DAY-21](DAY-21/) | CONSOLE, FEATURE, FORECAST, LEARN, QUERY, RECOMMEND, RETRIEVE, SERVE |
+| 01 | [INGEST](DAY01-INGEST/) |
+| 03 | [TRANSFORM](DAY03-TRANSFORM/) |
+| 04 | [ELT](DAY04-ELT/) |
+| 06 | [QUERY](DAY06-QUERY/) |
+| 08 | [LAKE](DAY08-LAKE/) |
+| 11 | [EMIT](DAY11-EMIT/) |
+| 12 | [SERVE](DAY12-SERVE/) |
+| 14 | [CONSOLE](DAY14-CONSOLE/) |
+| 15 | [RENDER](DAY15-RENDER/) |
+| 16 | [MEASURE](DAY16-MEASURE/) |
+| 17 | [INFER](DAY17-INFER/) |
+| 18 | [LEARN](DAY18-LEARN/) |
+| 19 | [FEATURE](DAY19-FEATURE/) |
+| 20 | [RECOMMEND](DAY20-RECOMMEND/) |
+| 21 | [PARSE](DAY21-PARSE/) |
+| 22 | [VISION](DAY22-VISION/) |
+| 23 | [FORECAST](DAY23-FORECAST/) |
+| 27 | [RETRIEVE](DAY27-RETRIEVE/) |
+| 28 | [VALIDATE](DAY28-VALIDATE/) |
+| 30 | [SHIP](DAY30-SHIP/) |
 
 ## Running a project
 
-Open the project's directory inside its day folder and follow its README or setup
-instructions. For Docker Compose projects, the usual start is:
+Open the project's folder and follow its README or setup instructions. For Docker Compose
+projects, the usual start is:
 
 ```powershell
-cd DAY-NN/PROJECT
+cd DAYNN-PROMPT
 Copy-Item .env.example .env
 docker compose up --build
 ```
 
 Replace any `CHANGE_ME` values in `.env` before starting. Not every project uses
-Docker Compose; each project README describes its supported setup and any prerequisites.
-
-## Repository layout
-
-```text
-DAY-NN/
-  PROJECT/
-    README.md
-    ...
-README.md
-```
-
-The root README is the common index. Project-specific run instructions, decisions,
-tests, and supporting documentation stay with each project.
+Docker Compose; each project's own files describe its supported setup and any prerequisites.

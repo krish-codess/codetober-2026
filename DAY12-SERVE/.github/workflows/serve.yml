@@ -1,0 +1,89 @@
+name: serve
+
+# GitHub only runs workflows from the repository root, so this lives here and is scoped by path.
+on:
+  push:
+    paths: ["DAY12-SERVE/**", ".github/workflows/serve.yml"]
+  pull_request:
+    paths: ["DAY12-SERVE/**", ".github/workflows/serve.yml"]
+
+defaults:
+  run:
+    working-directory: DAY12-SERVE
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: SERVE
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked --lib --bins
+      - name: OpenAPI document matches the handlers
+        run: cargo run --quiet --locked --bin tensock -- openapi | diff - docs/openapi.json
+
+  integration:
+    # A real primary and two streaming replicas (one with a 3 s apply delay), migrated and seeded,
+    # then the whole suite against them. A missing cluster fails instead of skipping.
+    runs-on: ubuntu-latest
+    env:
+      TS_TEST_CLUSTER: "1"
+      TS_REQUIRE_INTEGRATION: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: SERVE
+      - run: cp .env.example .env
+      - name: Start the cluster
+        run: |
+          sudo systemctl stop postgresql || true
+          export PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          ops/dev-cluster.sh start
+      - name: Migrate and seed
+        run: |
+          export MIGRATE_DSN=postgres://migrator:change-me-migrator@127.0.0.1:54340/shop
+          cargo run --release --locked --bin loadgen -- migrate up
+          cargo run --release --locked --bin loadgen -- generate
+          cargo run --release --locked --bin loadgen -- load
+      - run: cargo test --release --locked --test integration -- --test-threads=1
+      - run: scripts/verify.sh
+        env:
+          TS_VERIFY_START: "1"
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DAY12-SERVE/web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: DAY12-SERVE/web/package-lock.json
+      - run: npm ci
+      - run: npx tsc
+      - run: npx vitest run --pool=threads
+      - run: npm run build
+
+  images:
+    runs-on: ubuntu-latest
+    needs: [checks, web]
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t tensock:ci .
+      - run: docker build --target tools -t tensock-tools:ci .
+      - run: docker build -t tensock-web:ci web
+      - run: docker run --rm tensock:ci hash-password ci | grep -q '^SCRAM-SHA-256\$4096:'
