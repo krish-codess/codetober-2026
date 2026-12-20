@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nightly backup, run on the VM from cron:   15 2 * * *  ~/ghostfleet/INGEST/ops/backup.sh /var/backups/ghostfleet
+# Nightly backup, run on the VM from cron:   15 2 * * *  ~/ghostfleet/DAY01-INGEST/ops/backup.sh /var/backups/ghostfleet
 #
 # Two things are worth keeping: the database, and the raw archive (from which the positions in the
 # database can be rebuilt by replay). Kafka is a buffer and is not backed up.

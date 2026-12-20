@@ -4,14 +4,14 @@
 #   ops/deploy.sh user@vm.example.com v1.2.0 https://fleet.example.com     deploy tag v1.2.0
 #   ops/deploy.sh user@vm.example.com --rollback https://fleet.example.com  return to the previous tag
 #
-# The VM needs Docker with the compose plugin, a checkout of this repository at ~/ghostfleet/INGEST,
+# The VM needs Docker with the compose plugin, a checkout of this repository at ~/ghostfleet/DAY01-INGEST,
 # and a filled-in .env there. Images are built on the VM from the tagged source: no registry to run.
 set -euo pipefail
 
 host=${1:?usage: deploy.sh user@host <git-tag>|--rollback <public-url>}
 target=${2:?missing git tag or --rollback}
 url=${3:?missing public URL to verify against}
-dir='~/ghostfleet/INGEST'
+dir='~/ghostfleet/DAY01-INGEST'
 
 remote() { ssh -o BatchMode=yes "$host" "cd $dir && $*"; }
 
