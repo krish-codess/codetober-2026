@@ -1,0 +1,14 @@
+import { open, rows, sqlPath } from '../pipeline/duck.ts';
+const R = process.env.LOCALAPPDATA + '/sql-dungeon/raw/';
+const db = await open(); const c = db.connect();
+const q = (s: string) => { try { console.table(rows(c, s)); } catch (e) { console.log('ERR', (e as Error).message.slice(0, 300)); } };
+const f = sqlPath(R + 'green_tripdata_2024-01.parquet');
+q(`select hour(lpep_pickup_datetime) h, count(*) from ${f} group by 1 order by 1`);
+q(`select quantile_cont(trip_distance, [0.05,0.25,0.5,0.75,0.95,0.999])::varchar d, quantile_cont(fare_amount,[0.05,0.5,0.95])::varchar fare, quantile_cont(tip_amount,[0.5,0.9])::varchar tip, avg((tip_amount>0)::int) tipshare, avg(congestion_surcharge) cong, max(trip_distance) mx, count(*) filter (where trip_distance>500) far from ${f}`);
+q(`select passenger_count, count(*) from ${f} group by 1 order by 1`);
+q(`select VendorID, trip_type, count(*) from ${f} group by all order by all`);
+q(`select PULocationID, count(*) n from ${f} group by 1 order by 2 desc limit 8`);
+q(`select count(distinct PULocationID), count(distinct DOLocationID) from ${f}`);
+q(`select fare_amount, total_amount, payment_type, extra, mta_tax, improvement_surcharge, tip_amount from ${f} where fare_amount < 0 limit 5`);
+q(`select * from ${f} where payment_type is null limit 3`);
+q(`select mta_tax, improvement_surcharge, extra, count(*) from ${f} group by all order by 4 desc limit 8`);

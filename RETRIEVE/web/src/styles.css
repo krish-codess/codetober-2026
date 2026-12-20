@@ -1,0 +1,88 @@
+:root {
+  --bg: #fbfbf9;
+  --panel: #ffffff;
+  --text: #1c1c1a;
+  --muted: #55554f;
+  --line: #d9d8d2;
+  --accent: #1f5fa8;
+  --hl: #fff2c2;
+  --warn-bg: #fff4e0;
+  --warn-text: #6b3e00;
+  --err-bg: #fdecec;
+  --err-text: #8a1c1c;
+  --used: #1d6b35;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614;
+    --panel: #1f1f1c;
+    --text: #ecebe6;
+    --muted: #b3b2aa;
+    --line: #3a3a35;
+    --accent: #8cb8ef;
+    --hl: #4a3f12;
+    --warn-bg: #3b2a0c;
+    --warn-text: #ffd89c;
+    --err-bg: #3d1717;
+    --err-text: #ffb4b4;
+    --used: #8fd6a3;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+.app { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 1.6rem; }
+.tagline { color: var(--muted); margin: 4px 0 12px; }
+.top { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px; }
+.token { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.tabs { display: flex; gap: 8px; }
+button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; min-height: 40px; }
+button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); font-weight: 600; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button.link { border: 0; padding: 0; min-height: 0; background: none; color: var(--accent); text-decoration: underline; text-align: left; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); min-height: 40px; }
+.ask label { font-weight: 600; display: block; margin-bottom: 4px; }
+.ask-row { display: flex; gap: 8px; }
+.ask-row input { flex: 1; min-width: 0; }
+.ask-options { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.ask-options label { margin: 0; }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; }
+.chip { font-size: 0.85rem; padding: 6px 10px; border-radius: 999px; min-height: 36px; text-align: left; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.panel h3 { margin-top: 0; }
+.panel.error { background: var(--err-bg); color: var(--err-text); }
+.answer .value { font-size: 1.8rem; font-weight: 700; margin: 4px 0; overflow-wrap: anywhere; }
+.answer.no_answer { border-left: 6px solid var(--warn-text); }
+.answer.answered { border-left: 6px solid var(--used); }
+.warning { background: var(--warn-bg); color: var(--warn-text); padding: 8px 12px; border-radius: 6px; }
+.warning ul { margin: 4px 0 0; padding-left: 20px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.progress { list-style: none; padding: 0; margin: 0; }
+.progress li { padding: 4px 0; }
+.progress li.done { color: var(--used); }
+.progress li.active { font-weight: 700; }
+.progress li.todo { color: var(--muted); }
+pre.sql, pre.plan { background: var(--bg); border: 1px solid var(--line); padding: 10px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.85rem; }
+.small-button { min-height: 32px; padding: 4px 10px; font-size: 0.85rem; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+thead th { background: var(--bg); }
+th.hl, td.hl { background: var(--hl); font-weight: 600; }
+tr.target { outline: 3px solid var(--accent); }
+.tables { padding-left: 18px; }
+.tables li { margin: 6px 0; overflow-wrap: anywhere; } /* CSV "sheets" are named by content hash */
+.badge { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line); }
+.badge.used { border-color: var(--used); color: var(--used); font-weight: 700; }
+.notice { padding: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) {
+  .ask-row { flex-direction: column; }
+  .answer .value { font-size: 1.4rem; }
+  .app { padding: 12px 16px; }
+}

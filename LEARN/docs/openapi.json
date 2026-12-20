@@ -1,0 +1,1787 @@
+{
+  "components": {
+    "schemas": {
+      "Applicability": {
+        "properties": {
+          "interval_widened_by": {
+            "title": "Interval Widened By",
+            "type": "number"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "verdict": {
+            "enum": [
+              "in_domain",
+              "widened",
+              "refused"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "interval_widened_by",
+          "reasons"
+        ],
+        "title": "Applicability",
+        "type": "object"
+      },
+      "BandErrorOut": {
+        "properties": {
+          "band": {
+            "title": "Band",
+            "type": "string"
+          },
+          "band_order": {
+            "title": "Band Order",
+            "type": "integer"
+          },
+          "dimension": {
+            "enum": [
+              "overall",
+              "price_band",
+              "age_band"
+            ],
+            "title": "Dimension",
+            "type": "string"
+          },
+          "interval_coverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Coverage"
+          },
+          "learner": {
+            "title": "Learner",
+            "type": "string"
+          },
+          "mae": {
+            "title": "Mae",
+            "type": "number"
+          },
+          "mae_ci_high": {
+            "title": "Mae Ci High",
+            "type": "number"
+          },
+          "mae_ci_low": {
+            "title": "Mae Ci Low",
+            "type": "number"
+          },
+          "mape": {
+            "title": "Mape",
+            "type": "number"
+          },
+          "median_ape": {
+            "title": "Median Ape",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "learner",
+          "dimension",
+          "band",
+          "band_order",
+          "n",
+          "mae",
+          "mae_ci_low",
+          "mae_ci_high",
+          "mape",
+          "median_ape",
+          "interval_coverage"
+        ],
+        "title": "BandErrorOut",
+        "type": "object"
+      },
+      "CarIn": {
+        "additionalProperties": false,
+        "description": "What a seller knows about the car. Only make, model and year are required; everything else improves the\nestimate, and 'not given' is a legitimate answer the model was trained with.",
+        "properties": {
+          "body_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sedan",
+                  "suv",
+                  "pickup",
+                  "truck",
+                  "coupe",
+                  "hatchback",
+                  "wagon",
+                  "van",
+                  "convertible",
+                  "mini-van",
+                  "offroad",
+                  "bus",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Type"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "enum": [
+                  "salvage",
+                  "fair",
+                  "good",
+                  "excellent",
+                  "like new",
+                  "new"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "cylinders": {
+            "anyOf": [
+              {
+                "maximum": 16.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cylinders"
+          },
+          "drive": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fwd",
+                  "rwd",
+                  "4wd"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drive"
+          },
+          "fuel": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gas",
+                  "diesel",
+                  "hybrid",
+                  "electric",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "maximum": 72.0,
+                "minimum": 15.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "maximum": -60.0,
+                "minimum": -180.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "make": {
+            "examples": [
+              "toyota"
+            ],
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Make",
+            "type": "string"
+          },
+          "model": {
+            "examples": [
+              "camry le"
+            ],
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9 .,&+/'()-]+$",
+            "title": "Model",
+            "type": "string"
+          },
+          "odometer": {
+            "anyOf": [
+              {
+                "maximum": 999999.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Miles",
+            "examples": [
+              85000
+            ],
+            "title": "Odometer"
+          },
+          "paint_color": {
+            "anyOf": [
+              {
+                "enum": [
+                  "white",
+                  "black",
+                  "silver",
+                  "blue",
+                  "red",
+                  "grey",
+                  "green",
+                  "custom",
+                  "brown",
+                  "yellow",
+                  "orange",
+                  "purple"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paint Color"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sub-compact",
+                  "compact",
+                  "mid-size",
+                  "full-size"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Two-letter US state, lower case",
+            "title": "State"
+          },
+          "title_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "clean",
+                  "rebuilt",
+                  "salvage",
+                  "lien",
+                  "missing",
+                  "parts only"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Status"
+          },
+          "transmission": {
+            "anyOf": [
+              {
+                "enum": [
+                  "automatic",
+                  "manual",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmission"
+          },
+          "year": {
+            "examples": [
+              2015
+            ],
+            "maximum": 2030.0,
+            "minimum": 1990.0,
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "make",
+          "model",
+          "year"
+        ],
+        "title": "CarIn",
+        "type": "object"
+      },
+      "ComparableOut": {
+        "properties": {
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "distance": {
+            "description": "Years apart plus miles apart / 25,000 (1 when mileage is unknown)",
+            "title": "Distance",
+            "type": "number"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "odometer": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odometer"
+          },
+          "posted_at": {
+            "title": "Posted At",
+            "type": "string"
+          },
+          "price": {
+            "title": "Price",
+            "type": "integer"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "trim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trim"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "listing_id",
+          "posted_at",
+          "price",
+          "year",
+          "odometer",
+          "condition",
+          "trim",
+          "state",
+          "region",
+          "distance"
+        ],
+        "title": "ComparableOut",
+        "type": "object"
+      },
+      "ComparablePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ComparableOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ComparablePage",
+        "type": "object"
+      },
+      "DriftOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "bias": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bias"
+          },
+          "checked_at": {
+            "title": "Checked At",
+            "type": "string"
+          },
+          "degraded": {
+            "title": "Degraded",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "median_ape": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Ape"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "psi": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Psi",
+            "type": "object"
+          },
+          "reference_median_ape": {
+            "title": "Reference Median Ape",
+            "type": "number"
+          },
+          "window_end": {
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "checked_at",
+          "window_start",
+          "window_end",
+          "n",
+          "median_ape",
+          "reference_median_ape",
+          "bias",
+          "psi",
+          "degraded",
+          "action"
+        ],
+        "title": "DriftOut",
+        "type": "object"
+      },
+      "DriftPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DriftOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "DriftPage",
+        "type": "object"
+      },
+      "DriverOut": {
+        "properties": {
+          "dollars": {
+            "description": "This driver's step in the waterfall, largest effect applied first",
+            "title": "Dollars",
+            "type": "integer"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "log_effect": {
+            "description": "SHAP value in log dollars; these sum with the base to the estimate",
+            "title": "Log Effect",
+            "type": "number"
+          },
+          "percent": {
+            "description": "The same effect as a percentage change",
+            "title": "Percent",
+            "type": "number"
+          },
+          "value": {
+            "description": "The input as the model saw it ('not given' when missing)",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "value",
+          "log_effect",
+          "percent",
+          "dollars"
+        ],
+        "title": "DriverOut",
+        "type": "object"
+      },
+      "Estimate": {
+        "properties": {
+          "high": {
+            "title": "High",
+            "type": "integer"
+          },
+          "level": {
+            "description": "Share of cars like this one expected to sell inside [low, high]",
+            "title": "Level",
+            "type": "number"
+          },
+          "low": {
+            "title": "Low",
+            "type": "integer"
+          },
+          "value": {
+            "description": "Dollars, rounded to $100 (to $10 under $1,000)",
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value",
+          "low",
+          "high",
+          "level"
+        ],
+        "title": "Estimate",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Checks",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "ModelPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ModelSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ModelPage",
+        "type": "object"
+      },
+      "ModelSummary": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "linear_median_ape": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linear Median Ape"
+          },
+          "median_ape": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "XGBoost median absolute percentage error on its test split",
+            "title": "Median Ape"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trigger": {
+            "title": "Trigger",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "trigger",
+          "started_at",
+          "finished_at",
+          "median_ape",
+          "linear_median_ape",
+          "error"
+        ],
+        "title": "ModelSummary",
+        "type": "object"
+      },
+      "Parsed": {
+        "properties": {
+          "model_base": {
+            "description": "The model the free text was read as; comparables use it",
+            "title": "Model Base",
+            "type": "string"
+          },
+          "spec_matched": {
+            "description": "Whether reference specs (EPA) were found for this make/model/year",
+            "title": "Spec Matched",
+            "type": "boolean"
+          },
+          "trim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trim"
+          }
+        },
+        "required": [
+          "model_base",
+          "trim",
+          "spec_matched"
+        ],
+        "title": "Parsed",
+        "type": "object"
+      },
+      "Reason": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "effect": {
+            "description": "'refuse', or the factor the interval is widened by, e.g. 'x1.5'",
+            "title": "Effect",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "effect"
+        ],
+        "title": "Reason",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "ValuationOut": {
+        "properties": {
+          "applicability": {
+            "$ref": "#/components/schemas/Applicability"
+          },
+          "base_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model's starting point (its average car) before any driver",
+            "title": "Base Value"
+          },
+          "baselines": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the linear baseline and the heuristic say, for comparison",
+            "title": "Baselines"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "drivers": {
+            "items": {
+              "$ref": "#/components/schemas/DriverOut"
+            },
+            "title": "Drivers",
+            "type": "array"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Estimate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absent when the car is refused"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "market_as_of": {
+            "description": "The model knows prices up to this date; it says nothing about later markets",
+            "title": "Market As Of",
+            "type": "string"
+          },
+          "model_id": {
+            "format": "uuid",
+            "title": "Model Id",
+            "type": "string"
+          },
+          "parsed": {
+            "$ref": "#/components/schemas/Parsed"
+          },
+          "request": {
+            "$ref": "#/components/schemas/CarIn"
+          },
+          "stale": {
+            "description": "True when data or reference specs changed after this model was trained",
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "model_id",
+          "created_at",
+          "market_as_of",
+          "request",
+          "parsed",
+          "applicability",
+          "estimate",
+          "base_value",
+          "drivers",
+          "baselines",
+          "stale"
+        ],
+        "title": "ValuationOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Price my car (and show your working): valuation with drivers, comparables, and the model's own report card.\n\nContract, for every endpoint under /v1:\n  * `Authorization: Bearer <token>`. The read token may value cars and read reports; only the admin token may retire\n    a model (roll back to the previous one).\n  * Errors are always `{\"error\": {\"code\", \"message\", \"request_id\", \"details\"?}}` - never a stack trace.\n  * Every response carries `X-Request-ID` (yours if you sent a valid one), and the same id is on every log line.\n  * Lists are cursor-paginated with a stable sort. POST /v1/valuations is idempotent on `Idempotency-Key`; retiring a\n    model twice is a no-op.\n  * A car unlike anything in training gets `applicability.verdict = \"refused\"` and no estimate, with the reasons.\n",
+    "title": "Price my car",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness: the process is up",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "readyz_readyz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Readiness: exercises the database and loads the served model",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
+    "/v1/catalog": {
+      "get": {
+        "operationId": "catalog_v1_catalog_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Catalog V1 Catalog Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Makes and models the served model has seen, with how many cars",
+        "tags": [
+          "valuation"
+        ]
+      }
+    },
+    "/v1/comparables": {
+      "get": {
+        "operationId": "comparables_v1_comparables_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "make",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 2,
+              "title": "Make",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`parsed.model_base` from a valuation",
+            "in": "query",
+            "name": "model_base",
+            "required": true,
+            "schema": {
+              "description": "`parsed.model_base` from a valuation",
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "Model Base",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2030,
+              "minimum": 1990,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "odometer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 999999,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Odometer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 600,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparablePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Real listings of the same model, closest in year and mileage first (one row per car, latest asking price)",
+        "tags": [
+          "valuation"
+        ]
+      }
+    },
+    "/v1/model": {
+      "get": {
+        "operationId": "model_card_v1_model_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Model Card V1 Model Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The served model: data, split, every learner's test error, intervals, applicability, gate, audit",
+        "tags": [
+          "model"
+        ]
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "operationId": "models_v1_models_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 600,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Every model version, newest first",
+        "tags": [
+          "model"
+        ]
+      }
+    },
+    "/v1/models/{model_id}/drift": {
+      "get": {
+        "operationId": "drift_checks_v1_models__model_id__drift_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Model Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 600,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriftPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Drift checks for a model, newest first",
+        "tags": [
+          "model"
+        ]
+      }
+    },
+    "/v1/models/{model_id}/errors": {
+      "get": {
+        "operationId": "band_errors_v1_models__model_id__errors_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Model Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BandErrorOut"
+                  },
+                  "title": "Response Band Errors V1 Models  Model Id  Errors Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Test error per learner, overall and by price band and age band",
+        "tags": [
+          "model"
+        ]
+      }
+    },
+    "/v1/models/{model_id}/importance": {
+      "get": {
+        "operationId": "importance_v1_models__model_id__importance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Model Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Importance V1 Models  Model Id  Importance Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mean |SHAP| per feature in each time fold, and how stable the ranking is",
+        "tags": [
+          "model"
+        ]
+      }
+    },
+    "/v1/models/{model_id}/retire": {
+      "post": {
+        "operationId": "retire_v1_models__model_id__retire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Model Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop serving a model (rollback): the previous complete model is served again. Retiring twice is a no-op.",
+        "tags": [
+          "model"
+        ]
+      }
+    },
+    "/v1/valuations": {
+      "post": {
+        "operationId": "create_valuation_v1_valuations_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValuationOut"
+                }
+              }
+            },
+            "description": "This Idempotency-Key already produced this valuation; here it is again"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValuationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "This Idempotency-Key was used for a different car"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "No model is being served, or its file cannot be loaded"
+          }
+        },
+        "summary": "Value a car: estimate, interval, the drivers behind it, and whether the model should be trusted on it",
+        "tags": [
+          "valuation"
+        ]
+      }
+    },
+    "/v1/valuations/{valuation_id}": {
+      "get": {
+        "operationId": "get_valuation_v1_valuations__valuation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "valuation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Valuation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValuationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "A valuation made earlier, exactly as returned then",
+        "tags": [
+          "valuation"
+        ]
+      }
+    }
+  }
+}

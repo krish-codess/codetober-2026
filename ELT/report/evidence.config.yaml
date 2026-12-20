@@ -1,0 +1,16 @@
+appearance:
+  default: system
+  selectable: true
+
+theme:
+  colorPalettes:
+    # Okabe-Ito: distinguishable with the common colour-vision deficiencies, light and dark
+    default:
+      light: ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
+      dark: ["#56B4E9", "#E69F00", "#009E73", "#CC79A7", "#F0E442", "#0072B2"]
+
+plugins:
+  components:
+    "@evidence-dev/core-components": {}
+  datasources:
+    "@evidence-dev/postgres": {}

@@ -1,0 +1,8 @@
+series_id,city,frequency,title
+CUUR0000SEFV,United States,monthly,"CPI-U: Food away from home, U.S. city average, not seasonally adjusted"
+CUURA101SEFV,New York,monthly,"CPI-U: Food away from home, New York-Newark-Jersey City"
+CUURA207SEFV,Chicago,monthly,"CPI-U: Food away from home, Chicago-Naperville-Elgin"
+CUURA318SEFV,Houston,bimonthly,"CPI-U: Food away from home, Houston-The Woodlands-Sugar Land"
+CUURA422SEFV,San Francisco,bimonthly,"CPI-U: Food away from home, San Francisco-Oakland-Hayward"
+CUURA103SEFV,Boston,bimonthly,"CPI-U: Food away from home, Boston-Cambridge-Newton"
+CUURA421SEFV,Los Angeles,discontinued,"CPI-U: Food away from home, Los Angeles-Riverside-Orange County (FRED series ends 2017-12)"

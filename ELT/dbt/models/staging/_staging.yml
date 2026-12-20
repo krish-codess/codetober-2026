@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: stg_raw__menu_item_captures
+    description: >
+      raw.menu_item_capture with whitespace collapsed and a comparison form of every text column.
+      Still one row per raw line: duplicates and broken captures are dealt with in
+      int_capture_items.
+    columns:
+      - name: file_sha256
+        description: The landed file the line came from.
+        data_tests: [not_null]
+      - name: line_no
+        description: Line number within the file.
+        data_tests: [not_null]
+      - name: source_system
+        description: wayback or synthetic.
+      - name: restaurant_key
+        description: Stable identifier of the restaurant.
+        data_tests: [not_null]
+      - name: restaurant_name
+        description: Display name.
+      - name: restaurant_type
+        description: chain or independent.
+      - name: city
+        description: City the menu applies to.
+      - name: cuisine
+        description: Cuisine label.
+      - name: captured_at
+        description: When the menu was observed (UTC).
+      - name: captured_month
+        description: First day of the UTC month of captured_at.
+      - name: source_url
+        description: Where the capture can be viewed.
+      - name: loaded_at
+        description: When the row was loaded (UTC).
+      - name: section_raw
+        description: Menu section as written, whitespace collapsed.
+      - name: item_name_raw
+        description: Item name as written, whitespace collapsed.
+      - name: description_raw
+        description: Description as written, whitespace collapsed.
+      - name: size_raw
+        description: Size as written, whitespace collapsed.
+      - name: section_norm
+        description: Comparison form of the section (lower case, punctuation removed).
+      - name: item_name_norm
+        description: Comparison form of the item name. Never null (the raw CHECK requires a non-blank name).
+      - name: description_norm
+        description: Comparison form of the description; what description changes are detected on.
+      - name: size_norm
+        description: Comparison form of the size.
+      - name: price_cents
+        description: Price in US cents.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [file_sha256, line_no]}
+
+  - name: stg_raw__cpi_observations
+    description: Latest vintage of each official CPI value.
+    columns:
+      - name: series_id
+        description: BLS/FRED series id.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('cpi_series')", field: series_id}
+      - name: obs_month
+        description: First day of the month the value refers to.
+        data_tests: [not_null]
+      - name: cpi_value
+        description: Index level, 1982-84 = 100.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              # FRED serves the full history: the national series starts at 21.5 in 1953
+              arguments: {min_value: 1, max_value: 2000}
+      - name: loaded_at
+        description: When this vintage was loaded (UTC).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [series_id, obs_month]}
+
+seeds:
+  - name: cpi_series
+    description: >
+      The official series each city is compared against. All are CPI-U "Food away from home",
+      not seasonally adjusted, from FRED. `mim collect cpi` fetches exactly this list.
+    config:
+      column_types: {series_id: text, city: text, frequency: text, title: text}
+    columns:
+      - name: series_id
+        description: BLS/FRED series id.
+        data_tests: [unique, not_null]
+      - name: city
+        description: City name as used in restaurant data. One series per city.
+        data_tests: [unique, not_null]
+      - name: frequency
+        description: >
+          monthly, bimonthly (BLS publishes every other month, so half the months have no value)
+          or discontinued (the series stopped; comparison ends where it does).
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["monthly", "bimonthly", "discontinued"]}
+      - name: title
+        description: Series title.

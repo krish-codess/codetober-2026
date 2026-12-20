@@ -1,0 +1,112 @@
+# cp .env.example .env   (replace each CHANGE_ME)   &&   docker compose up --build
+#   -> http://localhost:8080   the UI (nginx) in front of the API
+#
+# Start order: db -> migrate -> seed (generate + fetch + ingest, idempotent) -> api -> web.
+# Each service connects with its own database user.
+#
+# docker compose run --rm seed ingest /data/inbox --dataset uploads    ingest a directory dropped into the volume
+# docker compose run --rm seed eval --sets synthetic,real              the evaluation harness
+# docker compose run --rm migrate migrate -1                           roll the schema back one revision
+
+x-app: &app
+  build:
+    context: .
+    target: app
+    args:
+      CODE_VERSION: ${TANT_CODE_VERSION:-unknown}
+  image: tant-app:${TANT_IMAGE_TAG:-local}
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-app-env: &app-env
+  TANT_ENV: ${TANT_ENV:-production}
+  TANT_DATA_DIR: /data
+  TANT_READ_TOKEN: ${TANT_READ_TOKEN:?set TANT_READ_TOKEN in .env}
+  TANT_ADMIN_TOKEN: ${TANT_ADMIN_TOKEN:?set TANT_ADMIN_TOKEN in .env}
+  TANT_PLANNER: ${TANT_PLANNER:-auto}
+  TANT_CLAUDE_MODEL: ${TANT_CLAUDE_MODEL:-claude-opus-5-5}
+  TANT_CLAUDE_TIMEOUT_S: ${TANT_CLAUDE_TIMEOUT_S:-30}
+  TANT_CLAUDE_MAX_CALLS: ${TANT_CLAUDE_MAX_CALLS:-2}
+  TANT_DUCKDB_MEMORY: ${TANT_DUCKDB_MEMORY:-512MB}
+  TANT_LOG_LEVEL: ${TANT_LOG_LEVEL:-INFO}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: tant_owner
+      POSTGRES_PASSWORD: ${TANT_OWNER_DB_PASSWORD:?set TANT_OWNER_DB_PASSWORD in .env}
+      POSTGRES_DB: tant
+      TANT_API_DB_PASSWORD: ${TANT_API_DB_PASSWORD:?set TANT_API_DB_PASSWORD in .env}
+      TANT_INGEST_DB_PASSWORD: ${TANT_INGEST_DB_PASSWORD:?set TANT_INGEST_DB_PASSWORD in .env}
+    volumes:
+      - tant-db:/var/lib/postgresql/data
+      - ./deploy/init-roles.sh:/docker-entrypoint-initdb.d/init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tant_owner -d tant"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["migrate"]
+    environment:
+      <<: *app-env
+      TANT_MIGRATE_DATABASE_URL: postgresql://tant_owner:${TANT_OWNER_DB_PASSWORD}@db:5432/tant
+    depends_on:
+      db: { condition: service_healthy }
+
+  seed:
+    <<: *app
+    command: ["seed"] # add "--offline" to skip downloads (synthetic corpus only), "--no-wtq" to skip the benchmark
+    environment:
+      <<: *app-env
+      TANT_INGEST_DATABASE_URL: postgresql://tant_ingest:${TANT_INGEST_DB_PASSWORD}@db:5432/tant
+      TANT_DATABASE_URL: postgresql://tant_api:${TANT_API_DB_PASSWORD}@db:5432/tant
+    volumes:
+      - tant-data:/data
+    tmpfs: [/tmp]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    <<: *app
+    command: ["serve", "--host", "0.0.0.0"]
+    environment:
+      <<: *app-env
+      TANT_DATABASE_URL: postgresql://tant_api:${TANT_API_DB_PASSWORD}@db:5432/tant
+      # POST /v1/files ingests in-process, through the ingest user, so the API also writes to /data.
+      TANT_INGEST_DATABASE_URL: postgresql://tant_ingest:${TANT_INGEST_DB_PASSWORD}@db:5432/tant
+    volumes:
+      - tant-data:/data
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 6
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+    image: tant-web:${TANT_IMAGE_TAG:-local}
+    ports:
+      - "${TANT_PORT:-8080}:8080"
+    depends_on:
+      api: { condition: service_healthy }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  tant-data:
+  tant-db:

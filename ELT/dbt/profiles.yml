@@ -1,0 +1,15 @@
+# Connection details come from MIM_TRANSFORMER_URL: `mim dbt ...` splits the URL into these
+# variables (mim/dbt_runner.py), so the credential lives in one place.
+menu_inflation:
+  target: warehouse
+  outputs:
+    warehouse:
+      type: postgres
+      host: "{{ env_var('MIM_DBT_HOST') }}"
+      port: "{{ env_var('MIM_DBT_PORT') | as_number }}"
+      user: "{{ env_var('MIM_DBT_USER') }}"
+      password: "{{ env_var('MIM_DBT_PASSWORD', '') }}"
+      dbname: "{{ env_var('MIM_DBT_DBNAME') }}"
+      schema: staging
+      threads: 4
+      connect_timeout: 10

@@ -1,0 +1,48 @@
+-- Training load for the synthetic source right after a bulk load, before ANALYZE: the planner expects 1 row.
+
+SELECT * FROM (
+    SELECT l.listing_id, l.posted_at, l.price, l.year, l.make, l.odometer, l.fuel, l.title_status, l.transmission,
+           l.drive, l.size, l.body_type, l.paint_color, l.state, l.lat, l.lon, l.vehicle_key, l.condition,
+           f.model_base, f.trim, f.age_years, f.miles_per_year, f.condition_rank, f.cylinders, f.spec_displacement_l,
+           f.spec_combined_mpg, f.spec_class, f.powertrain,
+           row_number() OVER (PARTITION BY l.vehicle_key ORDER BY l.posted_at, l.listing_id) AS nth
+    FROM listing l JOIN listing_features f USING (source_id, listing_id)
+    WHERE l.source_id = 3 AND l.posted_at < 'infinity'
+) v WHERE nth = 1 ORDER BY posted_at, listing_id;
+                                                                                     QUERY PLAN                                                                                     
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=12.45..12.46 rows=1 width=196) (actual time=245310.897..245313.900 rows=19871.00 loops=1)
+   Sort Key: v.posted_at, v.listing_id
+   Sort Method: quicksort  Memory: 5117kB
+   Buffers: shared hit=356996934
+   ->  Subquery Scan on v  (cost=12.41..12.44 rows=1 width=196) (actual time=245279.403..245299.338 rows=19871.00 loops=1)
+         Filter: (v.nth = 1)
+         Buffers: shared hit=356996928
+         ->  WindowAgg  (cost=12.41..12.43 rows=1 width=196) (actual time=245279.402..245297.935 rows=19871.00 loops=1)
+               Window: w1 AS (PARTITION BY l.vehicle_key ORDER BY l.posted_at, l.listing_id ROWS UNBOUNDED PRECEDING)
+               Run Condition: (row_number() OVER w1 <= 1)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=356996928
+               ->  Sort  (cost=12.41..12.41 rows=1 width=188) (actual time=245278.059..245281.352 rows=27244.00 loops=1)
+                     Sort Key: l.vehicle_key, l.posted_at, l.listing_id
+                     Sort Method: quicksort  Memory: 6545kB
+                     Buffers: shared hit=356996928
+                     ->  Nested Loop  (cost=0.84..12.40 rows=1 width=188) (actual time=0.081..245061.025 rows=27244.00 loops=1)
+                           Join Filter: (l.listing_id = f.listing_id)
+                           Rows Removed by Join Filter: 371104146
+                           Buffers: shared hit=356996928
+                           ->  Index Scan using listing_pkey on listing l  (cost=0.42..6.19 rows=1 width=129) (actual time=0.042..88.410 rows=27244.00 loops=1)
+                                 Index Cond: (source_id = 3)
+                                 Filter: (posted_at < 'infinity'::timestamp with time zone)
+                                 Index Searches: 1
+                                 Buffers: shared hit=26614
+                           ->  Index Scan using listing_features_pkey on listing_features f  (cost=0.42..6.19 rows=1 width=78) (actual time=0.018..6.807 rows=13622.50 loops=27244)
+                                 Index Cond: (source_id = 3)
+                                 Index Searches: 27244
+                                 Buffers: shared hit=356970314
+ Planning:
+   Buffers: shared hit=363
+ Planning Time: 5.975 ms
+ Execution Time: 245315.898 ms
+(33 rows)
+

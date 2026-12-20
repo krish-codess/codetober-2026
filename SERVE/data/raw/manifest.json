@@ -1,0 +1,60 @@
+{
+  "seed": 42,
+  "generated_at": "2026-10-01T00:00:00Z",
+  "files": {
+    "accounts.csv": {
+      "lines": 50316,
+      "sha256": "7e2808c90ce89f8bd51a43e73eb8592ab25e88c6b44ea8e855f89b3725240663"
+    },
+    "orders.csv": {
+      "lines": 302991,
+      "sha256": "5f067b622ae33728423222cda214f01111c9cb3214edf69c0534df6f3ae8b55c"
+    },
+    "products.csv": {
+      "lines": 500,
+      "sha256": "bba45137bb713ee01c18b19a5512933ca36fb320735aae8cd77f4dd60b34f430"
+    }
+  },
+  "injected": {
+    "accounts.csv": {
+      "conflicting_duplicate": 63,
+      "duplicate_row": 253,
+      "invalid_email": 101,
+      "invalid_timestamp": 47,
+      "missing_email": 130,
+      "missing_region": 158
+    },
+    "orders.csv": {
+      "duplicate_row": 2991,
+      "future_timestamp": 139,
+      "invalid_amount": 605,
+      "invalid_quantity": 265,
+      "invalid_utf8": 141,
+      "missing_account": 610,
+      "unknown_account": 269,
+      "unknown_product": 300,
+      "unknown_status": 312
+    },
+    "products.csv": {
+      "invalid_price": 9
+    }
+  },
+  "normalisable": {
+    "accounts.csv": {
+      "email_case_or_space": 978,
+      "region_synonym": 514,
+      "timestamp_epoch": 7360,
+      "timestamp_pg_text": 12515
+    },
+    "orders.csv": {
+      "amount_in_dollars": 14869,
+      "late_arrival": 5922,
+      "status_case_or_space": 9106,
+      "timestamp_epoch": 45046,
+      "timestamp_pg_text": 75145
+    },
+    "products.csv": {
+      "sku_uppercased": 7
+    }
+  }
+}

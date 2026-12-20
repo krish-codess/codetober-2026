@@ -1,0 +1,51 @@
+-- Serves: the same lookup for the most-listed model (ford f150): the worst case
+-- Data: source 'craigslist', 360,863 listings
+
+WITH cars AS (
+  SELECT DISTINCT ON (l.vehicle_key) l.listing_id, l.price,
+         (abs(l.year - 2015) + coalesce(abs(l.odometer - 80000) / 25000.0, 1.0))::float8 AS distance
+  FROM listing_features f JOIN listing l USING (source_id, listing_id)
+  WHERE f.source_id = %(source)s AND f.model_base = 'f150' AND l.make = 'ford' AND l.year BETWEEN 2012 AND 2018
+  ORDER BY l.vehicle_key, l.posted_at DESC)
+SELECT * FROM cars ORDER BY distance, listing_id LIMIT 11;
+
+Limit  (cost=29294.87..29294.90 rows=11 width=23) (actual time=128.945..135.245 rows=11.00 loops=1)
+  Buffers: shared hit=3657 read=14361
+  ->  Sort  (cost=29294.87..29298.23 rows=1343 width=23) (actual time=128.943..135.242 rows=11.00 loops=1)
+        Sort Key: cars.distance, cars.listing_id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=3657 read=14361
+        ->  Subquery Scan on cars  (cost=29091.73..29264.93 rows=1343 width=23) (actual time=120.704..134.452 rows=3999.00 loops=1)
+              Buffers: shared hit=3657 read=14361
+              ->  Unique  (cost=29091.73..29251.50 rows=1343 width=52) (actual time=120.702..133.904 rows=3999.00 loops=1)
+                    Buffers: shared hit=3657 read=14361
+                    ->  Gather Merge  (cost=29091.73..29248.14 rows=1343 width=52) (actual time=120.701..132.472 rows=8508.00 loops=1)
+                          Workers Planned: 2
+                          Workers Launched: 2
+                          Buffers: shared hit=3657 read=14361
+                          ->  Sort  (cost=28091.70..28093.10 rows=560 width=52) (actual time=81.825..82.066 rows=2836.00 loops=3)
+                                Sort Key: l.vehicle_key, l.posted_at DESC
+                                Sort Method: quicksort  Memory: 334kB
+                                Buffers: shared hit=3657 read=14361
+                                Worker 0:  Sort Method: quicksort  Memory: 272kB
+                                Worker 1:  Sort Method: quicksort  Memory: 282kB
+                                ->  Parallel Hash Join  (cost=11422.81..28066.14 rows=560 width=52) (actual time=14.770..67.848 rows=2836.00 loops=3)
+                                      Hash Cond: (l.listing_id = f.listing_id)
+                                      Buffers: shared hit=3625 read=14361
+                                      ->  Parallel Seq Scan on listing l  (cost=0.00..16596.22 rows=13146 width=54) (actual time=0.883..45.641 rows=10623.00 loops=3)
+                                            Filter: ((year >= 2012) AND (year <= 2018) AND (source_id = '2'::smallint) AND (make = 'ford'::text))
+                                            Rows Removed by Filter: 118746
+                                            Buffers: shared hit=1988 read=11374
+                                      ->  Parallel Hash  (cost=11342.95..11342.95 rows=6389 width=15) (actual time=13.754..13.755 rows=4702.00 loops=3)
+                                            Buckets: 16384  Batches: 1  Memory Usage: 800kB
+                                            Buffers: shared hit=1637 read=2987
+                                            ->  Parallel Bitmap Heap Scan on listing_features f  (cost=213.60..11342.95 rows=6389 width=15) (actual time=2.975..36.553 rows=14106.00 loops=1)
+                                                  Recheck Cond: ((source_id = '2'::smallint) AND (model_base = 'f150'::text))
+                                                  Heap Blocks: exact=4609
+                                                  Buffers: shared hit=1637 read=2987
+                                                  ->  Bitmap Index Scan on listing_features_comparables  (cost=0.00..209.76 rows=15334 width=0) (actual time=1.989..1.989 rows=14106.00 loops=1)
+                                                        Index Cond: ((source_id = '2'::smallint) AND (model_base = 'f150'::text))
+                                                        Index Searches: 1
+                                                        Buffers: shared hit=3 read=12
+Planning Time: 0.412 ms
+Execution Time: 135.415 ms

@@ -1,0 +1,56 @@
+name: menu_inflation
+version: "1.0.0"
+profile: menu_inflation
+require-dbt-version: ">=1.10.0"
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # A capture with fewer than this share of the previous capture's items is treated as a page
+  # that failed to load, not as a menu that shrank (DECISIONS.md, D9).
+  partial_capture_ratio: 0.5
+  # Minimum score for "this new item is that retired item under another name". Chosen from the
+  # precision/recall sweep in docs/measurements/matching.md.
+  rename_match_threshold: 0.55
+  # A version priced more than this factor away from the item's median price is a typo.
+  price_outlier_factor: 4
+  # Portion changes smaller than this are rounding in how the menu was written.
+  portion_change_min_pct: 2
+  # int_item_month_prices re-derives this many trailing months on an incremental run.
+  lookback_months: 3
+  # A city-and-cuisine month with fewer matched items than this publishes no index value: one
+  # mismatched item must not move a published number (DECISIONS.md, D16).
+  min_basket_items: 5
+
+# Layer -> schema, materialisation and naming prefix. The prefixes are enforced by
+# tests/test_dbt_project.py; a model in the wrong folder or with the wrong name fails CI.
+models:
+  menu_inflation:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      # Built and tested here, then renamed to `marts` by `mim publish` only if every test
+      # passed. The report reads `marts`, so it never sees a build that failed its tests.
+      +schema: marts_build
+      +materialized: table
+      +contract:
+        enforced: true
+      +grants:
+        select: ["mim_reporter"]
+
+seeds:
+  menu_inflation:
+    +schema: staging
+
+snapshots:
+  menu_inflation:
+    +target_schema: snapshots

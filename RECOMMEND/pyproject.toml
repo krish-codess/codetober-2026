@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reco"
+version = "0.1.0"
+description = "Two-stage recommendation: a two-tower retriever over a FAISS index of 1.6M items, then a LightGBM ranker"
+requires-python = ">=3.11"
+# Pinned exactly: the committed measurements and the evaluation gate are only reproducible against these.
+# torch comes from the CPU wheel index (see the Dockerfile and CI); training on a GPU only changes that index.
+dependencies = [
+  "fastapi==0.156.4",
+  "uvicorn==0.54.0",
+  "pydantic==2.14.1",
+  "psycopg[binary,pool]==3.3.6",
+  "alembic==1.20.0",
+  "redis==8.1.0",
+  "duckdb==1.5.6",
+  "pyarrow==26.0.0",
+  "numpy==2.4.6",
+  "torch==2.14.1",
+  "faiss-cpu==1.15.1",
+  "lightgbm==4.7.0",
+  "prometheus-client==0.26.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1", "hypothesis==6.170.5", "httpx==0.28.1", "ruff==0.17.1", "mypy==2.4.0"]
+
+[project.scripts]
+reco = "reco.cli:main"
+
+[tool.setuptools]
+packages = ["reco"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S608"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501", "S608"]
+"migrations/*" = ["E501", "S608"]
+"scripts/*" = ["E501"]
+# DuckDB SQL here interpolates only our own file paths and integer constants; there is no user input in these jobs.
+"reco/ingest.py" = ["S608", "E501"]
+"reco/profile.py" = ["S608", "E501"]
+"reco/features.py" = ["S608", "E501"]
+"reco/synth.py" = ["E501"]
+"reco/load.py" = ["E501"]
+"reco/rank_train.py" = ["E501"]
+
+[tool.mypy]
+files = ["reco"]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+disallow_untyped_calls = false
+warn_return_any = false
+disallow_any_generics = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["integration: needs a real PostgreSQL and Redis (RECO_TEST_ADMIN_URL, RECO_TEST_REDIS_URL)"]
+filterwarnings = ["ignore::DeprecationWarning"]

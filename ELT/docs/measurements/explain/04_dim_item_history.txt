@@ -1,0 +1,51 @@
+-- dim_item_history (item_id, effective_from)
+-- Item timeline page: all versions of one item, in order.
+select * from marts.dim_item_history where item_id = (select item_id from marts.dim_item order by version_count desc limit 1) order by effective_from;
+
+== with the index ==
+Sort  (cost=358.63..358.65 rows=9 width=223) (actual time=1.525..1.528 rows=31.00 loops=1)
+  Sort Key: dim_item_history.effective_from
+  Sort Method: quicksort  Memory: 31kB
+  Buffers: shared hit=211
+  InitPlan 1
+    ->  Limit  (cost=319.81..319.81 rows=1 width=37) (actual time=1.466..1.467 rows=1.00 loops=1)
+          Buffers: shared hit=206
+          ->  Sort  (cost=319.81..338.77 rows=7587 width=37) (actual time=1.465..1.465 rows=1.00 loops=1)
+                Sort Key: dim_item.version_count DESC
+                Sort Method: top-N heapsort  Memory: 25kB
+                Buffers: shared hit=206
+                ->  Seq Scan on dim_item  (cost=0.00..281.87 rows=7587 width=37) (actual time=0.013..0.900 rows=7587.00 loops=1)
+                      Buffers: shared hit=206
+  ->  Bitmap Heap Scan on dim_item_history  (cost=4.48..38.68 rows=9 width=223) (actual time=1.516..1.519 rows=31.00 loops=1)
+        Recheck Cond: (item_id = (InitPlan 1).col1)
+        Heap Blocks: exact=2
+        Buffers: shared hit=211
+        ->  Bitmap Index Scan on dim_item_history__dbt_tmp_item_id_effective_from_key1  (cost=0.00..4.48 rows=9 width=0) (actual time=1.501..1.501 rows=31.00 loops=1)
+              Index Cond: (item_id = (InitPlan 1).col1)
+              Index Searches: 1
+              Buffers: shared hit=209
+Planning:
+  Buffers: shared hit=120
+Planning Time: 0.286 ms
+Execution Time: 1.552 ms
+
+== index scans disabled ==
+Sort  (cost=2888.78..2888.80 rows=9 width=223) (actual time=17.788..17.792 rows=31.00 loops=1)
+  Sort Key: dim_item_history.effective_from
+  Sort Method: quicksort  Memory: 31kB
+  Buffers: shared hit=217 read=1770 written=717
+  InitPlan 1
+    ->  Limit  (cost=319.81..319.81 rows=1 width=37) (actual time=1.451..1.453 rows=1.00 loops=1)
+          Buffers: shared hit=206
+          ->  Sort  (cost=319.81..338.77 rows=7587 width=37) (actual time=1.450..1.451 rows=1.00 loops=1)
+                Sort Key: dim_item.version_count DESC
+                Sort Method: top-N heapsort  Memory: 25kB
+                Buffers: shared hit=206
+                ->  Seq Scan on dim_item  (cost=0.00..281.87 rows=7587 width=37) (actual time=0.012..0.910 rows=7587.00 loops=1)
+                      Buffers: shared hit=206
+  ->  Seq Scan on dim_item_history  (cost=0.00..2568.82 rows=9 width=223) (actual time=16.098..17.778 rows=31.00 loops=1)
+        Filter: (item_id = (InitPlan 1).col1)
+        Rows Removed by Filter: 62995
+        Buffers: shared hit=217 read=1770 written=717
+Planning Time: 0.154 ms
+Execution Time: 17.819 ms

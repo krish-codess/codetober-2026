@@ -1,0 +1,54 @@
+-- int_item_month_prices (item_id, price_month)
+-- Unique key of the price panel (one price per item and month), which the incremental delete+insert relies on. Kept as a constraint, not for speed: for the index join below the planner does better with a hash join, as the two timings show.
+select count(*) from intermediate.int_item_month_prices t join intermediate.int_item_month_prices p on p.item_id = t.item_id and p.price_month = (t.price_month - interval '1 month')::date where t.price_month = date '2019-06-01';
+
+== with the index ==
+Finalize Aggregate  (cost=26606.87..26606.88 rows=1 width=8) (actual time=90.000..96.665 rows=1.00 loops=1)
+  Buffers: shared hit=16052 read=12860 written=733
+  ->  Gather  (cost=26606.65..26606.86 rows=2 width=8) (actual time=86.129..96.647 rows=3.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=16052 read=12860 written=733
+        ->  Partial Aggregate  (cost=25606.65..25606.66 rows=1 width=8) (actual time=64.416..64.417 rows=1.00 loops=3)
+              Buffers: shared hit=16052 read=12860 written=733
+              ->  Nested Loop  (cost=0.43..25603.68 rows=1191 width=0) (actual time=1.193..64.145 rows=1675.67 loops=3)
+                    Buffers: shared hit=16052 read=12860 written=733
+                    ->  Parallel Seq Scan on int_item_month_prices t  (cost=0.00..12904.82 rows=2117 width=37) (actual time=0.576..22.029 rows=1684.00 loops=3)
+                          Filter: (price_month = '2019-06-01'::date)
+                          Rows Removed by Filter: 237985
+                          Buffers: shared hit=693 read=8467 written=1
+                    ->  Index Only Scan using c33bd507e62e89951352b576bb197dcb on int_item_month_prices p  (cost=0.43..6.00 rows=1 width=37) (actual time=0.024..0.024 rows=1.00 loops=5052)
+                          Index Cond: ((item_id = t.item_id) AND (price_month = ((t.price_month - '1 mon'::interval))::date))
+                          Heap Fetches: 4591
+                          Index Searches: 5052
+                          Buffers: shared hit=15359 read=4393 written=732
+Planning:
+  Buffers: shared hit=87
+Planning Time: 0.328 ms
+Execution Time: 96.719 ms
+
+== index scans disabled ==
+Finalize Aggregate  (cost=27743.35..27743.36 rows=1 width=8) (actual time=150.509..156.189 rows=1.00 loops=1)
+  Buffers: shared hit=1970 read=16350 written=230
+  ->  Gather  (cost=27743.14..27743.35 rows=2 width=8) (actual time=150.269..156.181 rows=3.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=1970 read=16350 written=230
+        ->  Partial Aggregate  (cost=26743.14..26743.15 rows=1 width=8) (actual time=58.770..58.772 rows=1.00 loops=3)
+              Buffers: shared hit=1970 read=16350 written=230
+              ->  Parallel Hash Join  (cost=12936.58..26740.16 rows=1191 width=0) (actual time=17.272..58.638 rows=1675.67 loops=3)
+                    Hash Cond: ((p.item_id = t.item_id) AND (p.price_month = ((t.price_month - '1 mon'::interval))::date))
+                    Buffers: shared hit=1970 read=16350 written=230
+                    ->  Parallel Seq Scan on int_item_month_prices p  (cost=0.00..12155.86 rows=299586 width=37) (actual time=0.470..14.038 rows=239668.67 loops=3)
+                          Buffers: shared hit=1024 read=8136 written=156
+                    ->  Parallel Hash  (cost=12904.82..12904.82 rows=2117 width=37) (actual time=16.688..16.689 rows=1684.00 loops=3)
+                          Buckets: 8192  Batches: 1  Memory Usage: 448kB
+                          Buffers: shared hit=946 read=8214 written=74
+                          ->  Parallel Seq Scan on int_item_month_prices t  (cost=0.00..12904.82 rows=2117 width=37) (actual time=0.114..47.687 rows=5052.00 loops=1)
+                                Filter: (price_month = '2019-06-01'::date)
+                                Rows Removed by Filter: 713954
+                                Buffers: shared hit=946 read=8214 written=74
+Planning:
+  Buffers: shared hit=18
+Planning Time: 0.212 ms
+Execution Time: 156.230 ms

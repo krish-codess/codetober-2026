@@ -1,0 +1,259 @@
+version: 2
+
+# Unit tests of the business rules, on hand-written rows. They run inside `dbt build` before the
+# model they cover is built, so a broken rule stops the run before it produces data.
+
+unit_tests:
+  - name: capture_items_dedupes_qualifies_and_flags_partial_captures
+    model: int_capture_items
+    overrides:
+      macros: {is_incremental: false}
+    given:
+      - input: ref('stg_raw__menu_item_captures')
+        rows:
+          # January: 4 distinct items; one line duplicated, one name in two sections
+          - {file_sha256: f1, line_no: 1, restaurant_key: r, captured_at: "2020-01-10 00:00:00+00", captured_month: "2020-01-01", item_name_norm: burrito, item_name_raw: Burrito, price_cents: 900, loaded_at: "2026-01-01 00:00:00+00"}
+          - {file_sha256: f1, line_no: 2, restaurant_key: r, captured_at: "2020-01-10 00:00:00+00", captured_month: "2020-01-01", item_name_norm: burrito, item_name_raw: BURRITO, price_cents: 900, loaded_at: "2026-01-01 00:00:00+00"}
+          - {file_sha256: f1, line_no: 3, restaurant_key: r, captured_at: "2020-01-10 00:00:00+00", captured_month: "2020-01-01", item_name_norm: chicken, item_name_raw: Chicken, section_norm: tacos, price_cents: 800, loaded_at: "2026-01-01 00:00:00+00"}
+          - {file_sha256: f1, line_no: 4, restaurant_key: r, captured_at: "2020-01-10 00:00:00+00", captured_month: "2020-01-01", item_name_norm: chicken, item_name_raw: Chicken, section_norm: bowls, price_cents: 950, loaded_at: "2026-01-01 00:00:00+00"}
+          - {file_sha256: f1, line_no: 5, restaurant_key: r, captured_at: "2020-01-10 00:00:00+00", captured_month: "2020-01-01", item_name_norm: soda, item_name_raw: Soda, size_norm: large, price_cents: 250, loaded_at: "2026-01-01 00:00:00+00"}
+          # February: the page was cut off after one item
+          - {file_sha256: f2, line_no: 1, restaurant_key: r, captured_at: "2020-02-10 00:00:00+00", captured_month: "2020-02-01", item_name_norm: burrito, item_name_raw: Burrito, price_cents: 900, loaded_at: "2026-01-01 00:00:00+00"}
+          # March: two good captures; the later one is the month's
+          - {file_sha256: f3, line_no: 1, restaurant_key: r, captured_at: "2020-03-05 00:00:00+00", captured_month: "2020-03-01", item_name_norm: burrito, item_name_raw: Burrito, price_cents: 925, loaded_at: "2026-01-01 00:00:00+00"}
+          - {file_sha256: f4, line_no: 1, restaurant_key: r, captured_at: "2020-03-20 00:00:00+00", captured_month: "2020-03-01", item_name_norm: burrito, item_name_raw: Burrito, price_cents: 950, loaded_at: "2026-01-01 00:00:00+00"}
+    expect:
+      rows:
+        - {captured_at: "2020-01-10 00:00:00+00", item_key: burrito, price_cents: 900, capture_item_count: 4, capture_status: applied}
+        - {captured_at: "2020-01-10 00:00:00+00", item_key: tacos chicken, price_cents: 800, capture_item_count: 4, capture_status: applied}
+        - {captured_at: "2020-01-10 00:00:00+00", item_key: bowls chicken, price_cents: 950, capture_item_count: 4, capture_status: applied}
+        - {captured_at: "2020-01-10 00:00:00+00", item_key: soda | large, price_cents: 250, capture_item_count: 4, capture_status: applied}
+        - {captured_at: "2020-02-10 00:00:00+00", item_key: burrito, price_cents: 900, capture_item_count: 1, capture_status: partial}
+        - {captured_at: "2020-03-05 00:00:00+00", item_key: burrito, price_cents: 925, capture_item_count: 1, capture_status: superseded}
+        - {captured_at: "2020-03-20 00:00:00+00", item_key: burrito, price_cents: 950, capture_item_count: 1, capture_status: applied}
+
+  - name: as_of_cursor_lists_current_items_and_marks_newly_missing_ones
+    model: int_menu_items__as_of_cursor
+    given:
+      - input: source('ops', 'snapshot_cursor')
+        rows:
+          - {singleton: true, as_of_month: "2020-03-01"}
+      - input: ref('int_capture_items')
+        rows:
+          # January: burrito, tacos, soup
+          - {item_key_id: burrito, restaurant_key: r, captured_at: "2020-01-10 00:00:00+00", captured_month: "2020-01-01", price_cents: 900, capture_status: applied}
+          - {item_key_id: tacos, restaurant_key: r, captured_at: "2020-01-10 00:00:00+00", captured_month: "2020-01-01", price_cents: 700, capture_status: applied}
+          - {item_key_id: soup, restaurant_key: r, captured_at: "2020-01-10 00:00:00+00", captured_month: "2020-01-01", price_cents: 500, capture_status: applied}
+          # February: soup is gone (already recorded as missing when February was applied)
+          - {item_key_id: burrito, restaurant_key: r, captured_at: "2020-02-10 00:00:00+00", captured_month: "2020-02-01", price_cents: 900, capture_status: applied}
+          - {item_key_id: tacos, restaurant_key: r, captured_at: "2020-02-10 00:00:00+00", captured_month: "2020-02-01", price_cents: 725, capture_status: applied}
+          # a cut-off capture in between must be ignored when looking for the previous capture
+          - {item_key_id: burrito, restaurant_key: r, captured_at: "2020-02-20 00:00:00+00", captured_month: "2020-02-01", price_cents: 900, capture_status: partial}
+          # March (the cursor month): burrito repriced, tacos gone, nachos new
+          - {item_key_id: burrito, restaurant_key: r, captured_at: "2020-03-10 00:00:00+00", captured_month: "2020-03-01", price_cents: 950, capture_status: applied}
+          - {item_key_id: nachos, restaurant_key: r, captured_at: "2020-03-10 00:00:00+00", captured_month: "2020-03-01", price_cents: 800, capture_status: applied}
+          # another restaurant with no capture in March must not appear at all
+          - {item_key_id: other, restaurant_key: q, captured_at: "2020-02-10 00:00:00+00", captured_month: "2020-02-01", price_cents: 100, capture_status: applied}
+    expect:
+      rows:
+        - {item_key_id: burrito, price_cents: 950, is_listed: true, captured_at: "2020-03-10 00:00:00+00"}
+        - {item_key_id: nachos, price_cents: 800, is_listed: true, captured_at: "2020-03-10 00:00:00+00"}
+        # last known price, dated at the capture that showed it missing
+        - {item_key_id: tacos, price_cents: 725, is_listed: false, captured_at: "2020-03-10 00:00:00+00"}
+
+  - name: key_links_accept_a_rename_and_reject_a_coincidence
+    model: int_item_key_links
+    given:
+      - input: ref('snap_menu_items')
+        rows:
+          - {item_key_id: old, restaurant_key: r, item_key: carne asada burrito, item_name_raw: Carne Asada Burrito, description_norm: 14 oz flour tortilla rice beans salsa, price_cents: 995, is_listed: true, dbt_valid_from: "2020-01-10 00:00:00+00", dbt_valid_to: "2020-03-10 00:00:00+00"}
+          - {item_key_id: old, restaurant_key: r, item_key: carne asada burrito, item_name_raw: Carne Asada Burrito, description_norm: 14 oz flour tortilla rice beans salsa, price_cents: 995, is_listed: false, dbt_valid_from: "2020-03-10 00:00:00+00", dbt_valid_to: null}
+          - {item_key_id: new, restaurant_key: r, item_key: steak burrito, item_name_raw: Steak Burrito, description_norm: 14 oz flour tortilla rice beans salsa, price_cents: 1025, is_listed: true, dbt_valid_from: "2020-03-10 00:00:00+00", dbt_valid_to: null}
+          # appeared in the same capture but is plainly a different item
+          - {item_key_id: unrelated, restaurant_key: r, item_key: horchata, item_name_raw: Horchata, description_norm: 16 oz rice milk cinnamon, price_cents: 325, is_listed: true, dbt_valid_from: "2020-03-10 00:00:00+00", dbt_valid_to: null}
+          # retired with nothing similar appearing: stays a retirement
+          - {item_key_id: gone, restaurant_key: r, item_key: churros, item_name_raw: Churros, description_norm: 4 pc cinnamon sugar, price_cents: 450, is_listed: true, dbt_valid_from: "2020-01-10 00:00:00+00", dbt_valid_to: "2020-03-10 00:00:00+00"}
+          - {item_key_id: gone, restaurant_key: r, item_key: churros, item_name_raw: Churros, description_norm: 4 pc cinnamon sugar, price_cents: 450, is_listed: false, dbt_valid_from: "2020-03-10 00:00:00+00", dbt_valid_to: null}
+    expect:
+      rows:
+        - {from_key_id: old, to_key_id: new, from_name: Carne Asada Burrito, to_name: Steak Burrito, is_accepted: true}
+        # the two leftovers are each other's best candidate, and nowhere near a match
+        - {from_key_id: gone, to_key_id: unrelated, from_name: Churros, to_name: Horchata, is_accepted: false}
+
+  - name: versions_parse_portions_and_flag_typo_prices
+    model: int_item_versions
+    given:
+      - input: ref('int_item_key_links')
+        rows: []
+      - input: ref('int_item_identity')
+        rows:
+          - {item_key_id: a, item_id: a}
+          - {item_key_id: b, item_id: b}
+          - {item_key_id: c, item_id: c}
+          - {item_key_id: d, item_id: d}
+          - {item_key_id: e, item_id: e}
+          - {item_key_id: f, item_id: f}
+          - {item_key_id: g, item_id: g}
+      - input: ref('snap_menu_items')
+        rows:
+          - {dbt_scd_id: a1, item_key_id: a, item_name_raw: Chicken Nuggets, size_raw: "6 Pc.", price_cents: 500, is_listed: true, dbt_valid_from: "2020-01-01 00:00:00+00"}
+          - {dbt_scd_id: b1, item_key_id: b, item_name_raw: Quarter Pounder, description_raw: "1/4 lb beef patty, cheese", price_cents: 500, is_listed: true, dbt_valid_from: "2020-01-01 00:00:00+00"}
+          - {dbt_scd_id: c1, item_key_id: c, item_name_raw: Burrito, description_raw: "flour tortilla, rice, beans. 14 oz.", price_cents: 500, is_listed: true, dbt_valid_from: "2020-01-01 00:00:00+00"}
+          - {dbt_scd_id: d1, item_key_id: d, item_name_raw: Large Cheese Pizza, description_raw: '14" hand tossed', price_cents: 500, is_listed: true, dbt_valid_from: "2020-01-01 00:00:00+00"}
+          - {dbt_scd_id: e1, item_key_id: e, item_name_raw: Big Mac Meal, description_raw: "920 - 1160 Cal.", price_cents: 500, is_listed: true, dbt_valid_from: "2020-01-01 00:00:00+00"}
+          - {dbt_scd_id: f1, item_key_id: f, item_name_raw: Chips & Guacamole, description_raw: "house-made guacamole", price_cents: 500, is_listed: true, dbt_valid_from: "2020-01-01 00:00:00+00"}
+          # g: $8.95, then $89.50 (the decimal point slipped), then $9.00
+          - {dbt_scd_id: g1, item_key_id: g, item_name_raw: Bowl, description_raw: "113 g of rice", price_cents: 895, is_listed: true, dbt_valid_from: "2020-01-01 00:00:00+00", dbt_valid_to: "2020-02-01 00:00:00+00"}
+          - {dbt_scd_id: g2, item_key_id: g, item_name_raw: Bowl, description_raw: "113 g of rice", price_cents: 8950, is_listed: true, dbt_valid_from: "2020-02-01 00:00:00+00", dbt_valid_to: "2020-03-01 00:00:00+00"}
+          - {dbt_scd_id: g3, item_key_id: g, item_name_raw: Bowl, description_raw: "113 g of rice", price_cents: 900, is_listed: true, dbt_valid_from: "2020-03-01 00:00:00+00"}
+    expect:
+      rows:
+        - {item_version_id: a1, version_no: 1, portion_qty: "6.00", portion_unit: pieces, is_price_outlier: false}
+        - {item_version_id: b1, version_no: 1, portion_qty: "4.00", portion_unit: oz, is_price_outlier: false}
+        - {item_version_id: c1, version_no: 1, portion_qty: "14.00", portion_unit: oz, is_price_outlier: false}
+        - {item_version_id: d1, version_no: 1, portion_qty: "14.00", portion_unit: inch, is_price_outlier: false}
+        - {item_version_id: e1, version_no: 1, portion_qty: "1160.00", portion_unit: kcal, is_price_outlier: false}
+        - {item_version_id: f1, version_no: 1, portion_qty: null, portion_unit: null, is_price_outlier: false}
+        - {item_version_id: g1, version_no: 1, portion_qty: 3.99, portion_unit: oz, is_price_outlier: false}
+        - {item_version_id: g2, version_no: 2, portion_qty: 3.99, portion_unit: oz, is_price_outlier: true}
+        - {item_version_id: g3, version_no: 3, portion_qty: 3.99, portion_unit: oz, is_price_outlier: false}
+
+  - name: versions_join_a_renamed_item_into_one_history
+    model: int_item_versions
+    given:
+      - input: ref('int_item_key_links')
+        rows:
+          - {from_key_id: old, to_key_id: new, is_accepted: true}
+      - input: ref('int_item_identity')
+        rows:
+          - {item_key_id: old, item_id: old}
+          - {item_key_id: new, item_id: old}
+      - input: ref('snap_menu_items')
+        rows:
+          - {dbt_scd_id: o1, item_key_id: old, item_name_raw: Carne Asada Burrito, price_cents: 995, is_listed: true, dbt_valid_from: "2020-01-10 00:00:00+00", dbt_valid_to: "2020-03-10 00:00:00+00"}
+          - {dbt_scd_id: o2, item_key_id: old, item_name_raw: Carne Asada Burrito, price_cents: 995, is_listed: false, dbt_valid_from: "2020-03-10 00:00:00+00"}
+          - {dbt_scd_id: n1, item_key_id: new, item_name_raw: Steak Burrito, price_cents: 1025, is_listed: true, dbt_valid_from: "2020-03-10 00:00:00+00"}
+    expect:
+      rows:
+        # the old name's "missing" row (o2) is gone: the item did not retire, it was renamed
+        - {item_version_id: o1, item_id: old, version_no: 1, item_name: Carne Asada Burrito, is_listed: true, is_current: false}
+        - {item_version_id: n1, item_id: old, version_no: 2, item_name: Steak Burrito, is_listed: true, is_current: true}
+
+  - name: changes_are_classified_one_row_per_kind
+    model: fct_item_changes
+    given:
+      - input: ref('int_item_versions')
+        rows:
+          - {item_version_id: v1, item_id: i, item_key_id: k1, restaurant_key: r, version_no: 1, valid_from: "2020-01-10 00:00:00+00", is_listed: true, item_name: Burrito, description: 14 oz, description_norm: 14 oz, price_cents: 895, portion_qty: 14, portion_unit: oz, is_price_outlier: false}
+          # price up, nothing else
+          - {item_version_id: v2, item_id: i, item_key_id: k1, restaurant_key: r, version_no: 2, valid_from: "2020-02-10 00:00:00+00", is_listed: true, item_name: Burrito, description: 14 oz, description_norm: 14 oz, price_cents: 945, portion_qty: 14, portion_unit: oz, is_price_outlier: false}
+          # portion down, price unchanged: a portion change on its own, not a price change
+          - {item_version_id: v3, item_id: i, item_key_id: k1, restaurant_key: r, version_no: 3, valid_from: "2020-03-10 00:00:00+00", is_listed: true, item_name: Burrito, description: 12 oz, description_norm: 12 oz, price_cents: 945, portion_qty: 12, portion_unit: oz, is_price_outlier: false}
+          # renamed and repriced in the same capture: two changes
+          - {item_version_id: v4, item_id: i, item_key_id: k2, restaurant_key: r, version_no: 4, valid_from: "2020-04-10 00:00:00+00", is_listed: true, item_name: Classic Burrito, description: 12 oz, description_norm: 12 oz, price_cents: 995, portion_qty: 12, portion_unit: oz, is_price_outlier: false}
+          # wording changed, same portion
+          - {item_version_id: v5, item_id: i, item_key_id: k2, restaurant_key: r, version_no: 5, valid_from: "2020-05-10 00:00:00+00", is_listed: true, item_name: Classic Burrito, description: "12 oz, made fresh", description_norm: 12 oz made fresh, price_cents: 995, portion_qty: 12, portion_unit: oz, is_price_outlier: false}
+          - {item_version_id: v6, item_id: i, item_key_id: k2, restaurant_key: r, version_no: 6, valid_from: "2020-06-10 00:00:00+00", is_listed: false, item_name: Classic Burrito, description: "12 oz, made fresh", description_norm: 12 oz made fresh, price_cents: 995, portion_qty: 12, portion_unit: oz, is_price_outlier: false}
+          - {item_version_id: v7, item_id: i, item_key_id: k2, restaurant_key: r, version_no: 7, valid_from: "2020-07-10 00:00:00+00", is_listed: true, item_name: Classic Burrito, description: "12 oz, made fresh", description_norm: 12 oz made fresh, price_cents: 995, portion_qty: 12, portion_unit: oz, is_price_outlier: false}
+    expect:
+      rows:
+        - {item_version_id: v1, change_type: item_added, pct_change: null}
+        - {item_version_id: v2, change_type: price_increase, pct_change: 5.59}
+        - {item_version_id: v3, change_type: portion_decrease, pct_change: -14.29}
+        - {item_version_id: v4, change_type: item_renamed, pct_change: null}
+        - {item_version_id: v4, change_type: price_increase, pct_change: 5.29}
+        - {item_version_id: v5, change_type: description_rewrite, pct_change: null}
+        - {item_version_id: v6, change_type: item_retired, pct_change: null}
+        - {item_version_id: v7, change_type: item_returned, pct_change: null}
+
+  - name: shrinkflation_needs_a_higher_unit_price
+    model: fct_shrinkflation_events
+    given:
+      - input: ref('dim_restaurant')
+        rows:
+          - {restaurant_key: r, city: Chicago, cuisine: mexican, source_system: synthetic}
+      - input: ref('fct_item_changes')
+        rows:
+          # 14 oz -> 12 oz at the same price: +16.67% per ounce
+          - {change_id: stealth, item_id: a, restaurant_key: r, change_type: portion_decrease, changed_at: "2022-03-10 00:00:00+00", changed_month: "2022-03-01", item_name: Burrito, pct_change: -14.29, price_cents_before: 945, price_cents_after: 945, portion_qty_before: 14, portion_qty_after: 12, portion_unit: oz}
+          # 16 oz -> 12 oz with the price cut by a quarter: a smaller size at the same unit price
+          - {change_id: honest, item_id: b, restaurant_key: r, change_type: portion_decrease, changed_at: "2022-03-10 00:00:00+00", changed_month: "2022-03-01", item_name: Soda, pct_change: -25, price_cents_before: 400, price_cents_after: 300, portion_qty_before: 16, portion_qty_after: 12, portion_unit: oz}
+          - {change_id: other, item_id: c, restaurant_key: r, change_type: price_increase, changed_at: "2022-03-10 00:00:00+00", changed_month: "2022-03-01", item_name: Tacos, pct_change: 5, price_cents_before: 800, price_cents_after: 840}
+    expect:
+      rows:
+        - {shrinkflation_event_id: stealth, portion_pct_change: -14.29, price_pct_change: "0.00", unit_price_pct_change: 16.67, evidence_basis: stated portion}
+
+  - name: price_index_publishes_nothing_for_a_basket_below_the_minimum
+    model: fct_price_index
+    overrides: {vars: {min_basket_items: 2}}
+    given:
+      - input: ref('dim_restaurant')
+        rows:
+          - {restaurant_key: r1, city: Chicago, cuisine: mexican}
+      - input: ref('int_item_month_prices')
+        rows:
+          - {item_id: a, restaurant_key: r1, price_month: "2015-12-01", price_cents: 1000}
+          - {item_id: b, restaurant_key: r1, price_month: "2015-12-01", price_cents: 1000}
+          - {item_id: a, restaurant_key: r1, price_month: "2016-01-01", price_cents: 1000}
+          - {item_id: b, restaurant_key: r1, price_month: "2016-01-01", price_cents: 1000}
+          # only one item is priced in both January and February, and it doubled
+          - {item_id: a, restaurant_key: r1, price_month: "2016-02-01", price_cents: 2000}
+    expect:
+      rows:
+        - {city: Chicago, cuisine: mexican, price_month: "2016-01-01", price_index: "100.000", item_count: 2}
+        - {city: Chicago, cuisine: all, price_month: "2016-01-01", price_index: "100.000", item_count: 2}
+
+  - name: price_index_is_a_chained_geometric_mean_rebased_to_100
+    model: fct_price_index
+    overrides: {vars: {min_basket_items: 1}}
+    given:
+      - input: ref('dim_restaurant')
+        rows:
+          - {restaurant_key: r1, city: Chicago, cuisine: mexican}
+          - {restaurant_key: r2, city: Chicago, cuisine: mexican}
+      - input: ref('int_item_month_prices')
+        rows:
+          # r1: one item rising 10% a month
+          - {item_id: a, restaurant_key: r1, price_month: "2015-12-01", price_cents: 1000}
+          - {item_id: a, restaurant_key: r1, price_month: "2016-01-01", price_cents: 1100}
+          - {item_id: a, restaurant_key: r1, price_month: "2016-02-01", price_cents: 1210}
+          # r2: price never moves, but the portion drops from 10 oz to 8 oz in February
+          - {item_id: c, restaurant_key: r2, price_month: "2015-12-01", price_cents: 500, portion_qty: 10, portion_unit: oz}
+          - {item_id: c, restaurant_key: r2, price_month: "2016-01-01", price_cents: 500, portion_qty: 10, portion_unit: oz}
+          - {item_id: c, restaurant_key: r2, price_month: "2016-02-01", price_cents: 500, portion_qty: 8, portion_unit: oz}
+          # an item that only exists in February has no previous price: it is not in the basket
+          - {item_id: z, restaurant_key: r2, price_month: "2016-02-01", price_cents: 99999}
+    expect:
+      rows:
+        # monthly relative = sqrt(1.10 * 1.00) = 1.04881; base month 2016-01 = 100
+        - {city: Chicago, cuisine: mexican, price_month: "2016-01-01", price_index: "100.000", unit_price_index: "100.000", base_month: "2016-01-01", restaurant_count: 2, item_count: 2}
+        # unit relative in February = sqrt(1.10 * 1.25) = 1.17260
+        - {city: Chicago, cuisine: mexican, price_month: "2016-02-01", price_index: 104.881, unit_price_index: "117.260", base_month: "2016-01-01", restaurant_count: 2, item_count: 2}
+        - {city: Chicago, cuisine: all, price_month: "2016-01-01", price_index: "100.000", unit_price_index: "100.000", base_month: "2016-01-01", restaurant_count: 2, item_count: 2}
+        - {city: Chicago, cuisine: all, price_month: "2016-02-01", price_index: 104.881, unit_price_index: "117.260", base_month: "2016-01-01", restaurant_count: 2, item_count: 2}
+
+  - name: cpi_comparison_uses_a_common_base_and_keeps_gaps
+    model: fct_inflation_vs_cpi
+    given:
+      - input: ref('cpi_series')
+        rows:
+          - {series_id: S1, city: Houston, frequency: bimonthly}
+      - input: ref('stg_raw__cpi_observations')
+        rows:
+          # bimonthly: nothing published for 2016-01 or 2016-03
+          - {series_id: S1, obs_month: "2016-02-01", cpi_value: 200}
+          - {series_id: S1, obs_month: "2016-04-01", cpi_value: 210}
+      - input: ref('fct_price_index')
+        rows:
+          - {city: Houston, cuisine: all, price_month: "2016-01-01", price_index: 100, unit_price_index: 100, base_month: "2016-01-01", restaurant_count: 5, item_count: 50}
+          - {city: Houston, cuisine: all, price_month: "2016-02-01", price_index: 102, unit_price_index: 102, base_month: "2016-01-01", restaurant_count: 5, item_count: 50}
+          - {city: Houston, cuisine: all, price_month: "2016-03-01", price_index: 103.02, unit_price_index: 104.04, base_month: "2016-01-01", restaurant_count: 5, item_count: 50}
+          - {city: Houston, cuisine: all, price_month: "2016-04-01", price_index: 107.1, unit_price_index: 108.12, base_month: "2016-01-01", restaurant_count: 5, item_count: 50}
+          - {city: Houston, cuisine: mexican, price_month: "2016-02-01", price_index: 999, unit_price_index: 999, base_month: "2016-01-01", restaurant_count: 1, item_count: 1}
+    expect:
+      rows:
+        # the common base is 2016-02, the first month with both a menu index and a CPI value
+        - {city: Houston, price_month: "2016-01-01", base_month: "2016-02-01", menu_price_index: 98.039, cpi_index: null, index_gap: null}
+        - {city: Houston, price_month: "2016-02-01", base_month: "2016-02-01", menu_price_index: "100.000", cpi_index: "100.000", index_gap: "0.000"}
+        - {city: Houston, price_month: "2016-03-01", base_month: "2016-02-01", menu_price_index: "101.000", cpi_index: null, index_gap: null}
+        - {city: Houston, price_month: "2016-04-01", base_month: "2016-02-01", menu_price_index: "105.000", cpi_index: "105.000", index_gap: "0.000"}

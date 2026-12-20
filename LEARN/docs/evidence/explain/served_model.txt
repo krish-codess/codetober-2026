@@ -1,0 +1,15 @@
+-- Serves: model_version_serving (source_id, finished_at DESC) WHERE status = 'complete': which model to serve
+-- Data: source 'craigslist', 360,863 listings
+
+SELECT * FROM model_version WHERE source_id = %(source)s AND status = 'complete' ORDER BY finished_at DESC LIMIT 1;
+
+Limit  (cost=0.14..8.16 rows=1 width=484) (actual time=0.041..0.041 rows=1.00 loops=1)
+  Buffers: shared read=2
+  ->  Index Scan using model_version_serving on model_version  (cost=0.14..8.16 rows=1 width=484) (actual time=0.040..0.040 rows=1.00 loops=1)
+        Index Cond: (source_id = '2'::smallint)
+        Index Searches: 1
+        Buffers: shared read=2
+Planning:
+  Buffers: shared hit=89 read=8
+Planning Time: 3.026 ms
+Execution Time: 0.058 ms

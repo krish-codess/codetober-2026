@@ -1,0 +1,50 @@
+-- int_capture_items (restaurant_key, captured_at)
+-- Snapshot replay: a restaurant's previous capture and its items. Runs per captured restaurant per replayed month.
+select max(captured_at) from intermediate.int_capture_items where restaurant_key = (select min(restaurant_key) from marts.dim_restaurant) and captured_at < timestamptz '2019-06-15' and capture_status = 'applied';
+
+== with the index ==
+Result  (cost=4.62..4.63 rows=1 width=8) (actual time=0.114..0.115 rows=1.00 loops=1)
+  Buffers: shared hit=2 read=4
+  InitPlan 2
+    ->  Result  (cost=0.24..0.25 rows=1 width=32) (actual time=0.015..0.016 rows=1.00 loops=1)
+          Buffers: shared hit=2
+          InitPlan 1
+            ->  Limit  (cost=0.14..0.24 rows=1 width=24) (actual time=0.012..0.012 rows=1.00 loops=1)
+                  Buffers: shared hit=2
+                  ->  Index Only Scan using dim_restaurant__dbt_tmp_pkey1 on dim_restaurant  (cost=0.14..18.07 rows=195 width=24) (actual time=0.011..0.011 rows=1.00 loops=1)
+                        Heap Fetches: 1
+                        Index Searches: 1
+                        Buffers: shared hit=2
+  InitPlan 3
+    ->  Limit  (cost=0.42..4.37 rows=1 width=8) (actual time=0.112..0.112 rows=1.00 loops=1)
+          Buffers: shared hit=2 read=4
+          ->  Index Scan Backward using "8cdde9b4db0a23e1d22a9ca403d8e050" on int_capture_items  (cost=0.42..3801.88 rows=963 width=8) (actual time=0.111..0.111 rows=1.00 loops=1)
+                Index Cond: ((restaurant_key = (InitPlan 2).col1) AND (captured_at IS NOT NULL) AND (captured_at < '2019-06-15 00:00:00+00'::timestamp with time zone))
+                Filter: (capture_status = 'applied'::text)
+                Index Searches: 1
+                Buffers: shared hit=2 read=4
+Planning:
+  Buffers: shared hit=17
+Planning Time: 0.249 ms
+Execution Time: 0.143 ms
+
+== index scans disabled ==
+Finalize Aggregate  (cost=23961.74..23961.75 rows=1 width=8) (actual time=139.341..143.845 rows=1.00 loops=1)
+  Buffers: shared hit=509 read=19079
+  InitPlan 1
+    ->  Aggregate  (cost=6.44..6.45 rows=1 width=32) (actual time=0.041..0.042 rows=1.00 loops=1)
+          Buffers: shared hit=4
+          ->  Seq Scan on dim_restaurant  (cost=0.00..5.95 rows=195 width=24) (actual time=0.012..0.022 rows=195.00 loops=1)
+                Buffers: shared hit=4
+  ->  Gather  (cost=23955.08..23955.29 rows=2 width=8) (actual time=74.248..143.835 rows=3.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=509 read=19079
+        ->  Partial Aggregate  (cost=22955.08..22955.09 rows=1 width=8) (actual time=36.556..36.557 rows=1.00 loops=3)
+              Buffers: shared hit=505 read=19079
+              ->  Parallel Seq Scan on int_capture_items  (cost=0.00..22954.08 rows=401 width=8) (actual time=1.756..36.517 rows=369.33 loops=3)
+                    Filter: ((captured_at < '2019-06-15 00:00:00+00'::timestamp with time zone) AND (restaurant_key = (InitPlan 1).col1) AND (capture_status = 'applied'::text))
+                    Rows Removed by Filter: 153691
+                    Buffers: shared hit=505 read=19079
+Planning Time: 0.148 ms
+Execution Time: 143.888 ms

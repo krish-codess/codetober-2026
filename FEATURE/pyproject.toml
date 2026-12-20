@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sevenhundred"
+version = "0.1.0"
+description = "Seven hundred features from one signal: numba-compiled time-series feature families, a relevance filter with FDR control, and per-family cost profiling"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "krish-codess" }]
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Scientific/Engineering :: Information Analysis"]
+# The library itself needs only these. Ranges, not pins, so it installs next to other packages;
+# the dev/CI environment is pinned through requirements-lock.txt.
+dependencies = ["numpy>=1.26", "scipy>=1.11", "numba>=0.59"]
+
+[project.optional-dependencies]
+service = ["scikit-learn>=1.4", "fastapi>=0.110", "uvicorn>=0.29", "prometheus-client>=0.20", "joblib>=1.3"]
+bench = ["tsfresh>=0.20", "pycatch22>=0.4", "pandas>=2.0"]
+docs = ["mkdocs>=1.6"]
+dev = ["pytest>=8", "hypothesis>=6", "httpx>=0.27", "ruff>=0.6", "mypy>=1.10", "build>=1.2", "twine>=5"]
+
+[project.scripts]
+sevenhundred = "sevenhundred.cli:main"
+
+[project.urls]
+Documentation = "https://krish-codess.github.io/codetober/feature/"
+Source = "https://github.com/krish-codess/codetober/tree/main/FEATURE"
+
+[tool.setuptools.packages.find]
+include = ["sevenhundred*"]
+
+[tool.setuptools.package-data]
+sevenhundred = ["migrations/*.sql", "static/**/*", "py.typed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S608"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+"scripts/*" = ["E501"]
+
+[tool.mypy]
+files = ["sevenhundred"]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+disallow_untyped_calls = false
+disallow_untyped_decorators = false
+warn_return_any = false
+disallow_any_generics = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["network: downloads real data", "slow: takes more than a few seconds"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]

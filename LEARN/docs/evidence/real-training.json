@@ -1,0 +1,82 @@
+{
+  "model": "a83aa1c9-20fc-4904-9427-cee32d73965e",
+  "status": "complete",
+  "vehicles": 210750,
+  "split": {
+    "train": {
+      "n": 126450,
+      "from": "2021-04-04T07:00:25+00:00",
+      "to": "2021-04-28T23:41:26+00:00"
+    },
+    "val": {
+      "n": 42150,
+      "from": "2021-04-28T23:41:39+00:00",
+      "to": "2021-05-02T14:41:50+00:00"
+    },
+    "test": {
+      "n": 42150,
+      "from": "2021-05-02T14:42:06+00:00",
+      "to": "2021-05-05T04:24:09+00:00"
+    },
+    "listings_collapsed_into_vehicles": 150113
+  },
+  "test_median_ape": {
+    "heuristic": 0.2202,
+    "linear": 0.1791,
+    "xgboost": 0.1563
+  },
+  "test_mae": {
+    "heuristic": 4291,
+    "linear": 3493,
+    "xgboost": 3088
+  },
+  "xgboost_vs_linear": {
+    "median_ape_improvement": 0.02283103306207937,
+    "ci95": [
+      0.020680177521964944,
+      0.025049420466009824
+    ],
+    "p_better": 1.0
+  },
+  "interval_coverage": 0.7683,
+  "applicability": {
+    "in_domain": {
+      "share": 0.9047,
+      "median_ape": 0.1505
+    },
+    "widened": {
+      "share": 0.0919,
+      "median_ape": 0.2319
+    },
+    "refused": {
+      "share": 0.0034,
+      "median_ape": 0.4139
+    }
+  },
+  "stability_rank_correlation_min": 0.973,
+  "gate": {
+    "passed": true,
+    "reasons": [],
+    "vs_served": null,
+    "vs_linear": {
+      "median_ape_improvement": 0.02283103306207937,
+      "ci95": [
+        0.020680177521964944,
+        0.025049420466009824
+      ],
+      "p_better": 1.0
+    }
+  },
+  "timings": {
+    "load_and_frame": 10.47,
+    "audit": 1.02,
+    "heuristic": 0.13,
+    "linear_grid": 144.3,
+    "xgboost_grid": 483.75,
+    "evaluate_test": 19.39,
+    "report": 4.56,
+    "fold_stability": 3707.49,
+    "refit_for_serving": 702.29,
+    "artifact": 17.08
+  }
+}

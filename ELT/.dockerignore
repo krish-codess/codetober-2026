@@ -1,0 +1,13 @@
+.venv
+.env
+**/__pycache__
+.mypy_cache
+.pytest_cache
+.ruff_cache
+*.egg-info
+dbt/target
+dbt/logs
+dbt/dbt_packages
+report
+docs
+tests

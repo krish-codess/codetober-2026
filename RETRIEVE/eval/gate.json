@@ -1,0 +1,12 @@
+{
+  "synthetic-rules": {
+    "table_retrieval.two_stage_p_at_1": 0.95,
+    "table_retrieval.two_stage_recall_at_3": 0.95,
+    "table_pipeline.numeric_accuracy": 0.8,
+    "table_pipeline.answered": 0.85
+  },
+  "real-rules": {
+    "table_retrieval.two_stage_recall_at_3": 0.95,
+    "table_pipeline.numeric_accuracy": 0.6
+  }
+}

@@ -1,0 +1,32 @@
+# docker compose up --build   brings up PostgreSQL, Redis and the API on http://localhost:8000
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: reco_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-superuser}
+      POSTGRES_DB: reco
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reco_owner -d reco"]
+      interval: 5s
+      retries: 20
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: { context: ., target: app }
+    env_file: [.env]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    ports: ["8000:8000"]
+
+volumes:
+  pgdata:

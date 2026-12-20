@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "menu-inflation-machine"
+version = "0.1.0"
+description = "Type 2 history of restaurant menus, a matched-basket price index and shrinkflation detection"
+requires-python = ">=3.11"
+dependencies = [
+  "dbt-core>=1.10,<2",
+  "dbt-postgres>=1.9,<2",
+  "dagster>=1.11,<2",
+  "dagster-dbt>=0.27",
+  "psycopg2-binary>=2.9",
+  "pydantic>=2.6",
+  "requests>=2.31",
+  "alembic>=1.13",
+  "sqlalchemy>=2",
+  "click>=8",
+]
+
+[project.optional-dependencies]
+ui = ["dagster-webserver>=1.11"]
+dev = [
+  "dagster-webserver>=1.11",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "pytest>=8",
+  "types-requests",
+  "types-psycopg2",
+]
+
+[project.scripts]
+mim = "mim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mim*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["dbt/target", "dbt/dbt_packages", "report"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S608"]
+
+[tool.ruff.lint.per-file-ignores]
+"mim/dictionary.py" = ["E501"]  # it is a Markdown template: table rows are long
+
+[tool.mypy]
+packages = ["mim"]
+strict = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "mim.orchestration"
+disallow_any_generics = false  # dagster resolves asset return annotations at runtime
+disallow_untyped_decorators = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs a PostgreSQL reachable at MIM_ADMIN_URL"]
+
+[tool.dagster]
+module_name = "mim.orchestration"

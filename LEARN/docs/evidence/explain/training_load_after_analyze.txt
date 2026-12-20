@@ -1,0 +1,58 @@
+-- The same query after ANALYZE (which ingest and the feature build now run after every load).
+
+SELECT * FROM (
+    SELECT l.listing_id, l.posted_at, l.price, l.year, l.make, l.odometer, l.fuel, l.title_status, l.transmission,
+           l.drive, l.size, l.body_type, l.paint_color, l.state, l.lat, l.lon, l.vehicle_key, l.condition,
+           f.model_base, f.trim, f.age_years, f.miles_per_year, f.condition_rank, f.cylinders, f.spec_displacement_l,
+           f.spec_combined_mpg, f.spec_class, f.powertrain,
+           row_number() OVER (PARTITION BY l.vehicle_key ORDER BY l.posted_at, l.listing_id) AS nth
+    FROM listing l JOIN listing_features f USING (source_id, listing_id)
+    WHERE l.source_id = 3 AND l.posted_at < 'infinity'
+) v WHERE nth = 1 ORDER BY posted_at, listing_id;
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=28643.17..28643.51 rows=136 width=195) (actual time=180.562..183.338 rows=19871.00 loops=1)
+   Sort Key: v.posted_at, v.listing_id
+   Sort Method: quicksort  Memory: 5117kB
+   Buffers: shared hit=1387 read=27
+   ->  Subquery Scan on v  (cost=27683.02..28638.35 rows=136 width=195) (actual time=142.196..166.480 rows=19871.00 loops=1)
+         Filter: (v.nth = 1)
+         Buffers: shared hit=1381 read=27
+         ->  WindowAgg  (cost=27683.02..28297.16 rows=27295 width=195) (actual time=142.195..164.589 rows=19871.00 loops=1)
+               Window: w1 AS (PARTITION BY l.vehicle_key ORDER BY l.posted_at, l.listing_id ROWS UNBOUNDED PRECEDING)
+               Run Condition: (row_number() OVER w1 <= 1)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=1381 read=27
+               ->  Sort  (cost=27683.02..27751.26 rows=27295 width=187) (actual time=142.165..146.095 rows=27244.00 loops=1)
+                     Sort Key: l.vehicle_key, l.posted_at, l.listing_id
+                     Sort Method: quicksort  Memory: 6545kB
+                     Buffers: shared hit=1381 read=27
+                     ->  Hash Join  (cost=11816.69..25671.88 rows=27295 width=187) (actual time=20.377..42.046 rows=27244.00 loops=1)
+                           Hash Cond: (l.listing_id = f.listing_id)
+                           Buffers: shared hit=1381 read=27
+                           ->  Bitmap Heap Scan on listing l  (cost=313.29..14095.04 rows=27980 width=128) (actual time=1.004..7.777 rows=27244.00 loops=1)
+                                 Recheck Cond: (source_id = 3)
+                                 Filter: (posted_at < 'infinity'::timestamp with time zone)
+                                 Heap Blocks: exact=931
+                                 Buffers: shared hit=964
+                                 ->  Bitmap Index Scan on listing_by_day  (cost=0.00..306.30 rows=27983 width=0) (actual time=0.846..0.847 rows=27244.00 loops=1)
+                                       Index Cond: (source_id = 3)
+                                       Index Searches: 1
+                                       Buffers: shared hit=33
+                           ->  Hash  (cost=11162.19..11162.19 rows=27297 width=78) (actual time=19.222..19.225 rows=27244.00 loops=1)
+                                 Buckets: 32768  Batches: 1  Memory Usage: 3373kB
+                                 Buffers: shared hit=417 read=27
+                                 ->  Bitmap Heap Scan on listing_features f  (cost=311.97..11162.19 rows=27297 width=78) (actual time=4.262..11.108 rows=27244.00 loops=1)
+                                       Recheck Cond: (source_id = 3)
+                                       Heap Blocks: exact=417
+                                       Buffers: shared hit=417 read=27
+                                       ->  Bitmap Index Scan on listing_features_comparables  (cost=0.00..305.15 rows=27297 width=0) (actual time=4.188..4.188 rows=27244.00 loops=1)
+                                             Index Cond: (source_id = 3)
+                                             Index Searches: 1
+                                             Buffers: shared read=27
+ Planning:
+   Buffers: shared hit=385
+ Planning Time: 5.996 ms
+ Execution Time: 185.871 ms
+(43 rows)
+

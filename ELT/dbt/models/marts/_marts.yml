@@ -1,0 +1,642 @@
+version: 2
+
+# Every mart has an enforced contract: the column names, types and constraints below are checked
+# by dbt at build time and created as real PostgreSQL constraints. This file is the interface the
+# report depends on, and docs/DATA_DICTIONARY.md is generated from it.
+
+models:
+  - name: dim_restaurant
+    description: One row per restaurant, with its most recent attributes and capture counts.
+    constraints:
+      - type: primary_key
+        columns: [restaurant_key]
+    columns:
+      - name: restaurant_key
+        data_type: text
+        description: Stable identifier of the restaurant.
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: restaurant_name
+        data_type: text
+        description: Display name, from the most recent capture.
+        constraints: [{type: not_null}]
+      - name: restaurant_type
+        data_type: text
+        description: chain or independent.
+        constraints: [{type: not_null}]
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["chain", "independent"]}
+      - name: city
+        data_type: text
+        description: City. 'United States' for national chain price lists.
+        constraints: [{type: not_null}]
+      - name: cuisine
+        data_type: text
+        description: Cuisine label.
+        constraints: [{type: not_null}]
+      - name: source_system
+        data_type: text
+        description: wayback (real archived pages) or synthetic (generator).
+        constraints: [{type: not_null}]
+      - name: first_captured_at
+        data_type: timestamp with time zone
+        description: Earliest capture (UTC).
+        constraints: [{type: not_null}]
+      - name: last_captured_at
+        data_type: timestamp with time zone
+        description: Latest capture (UTC). Prices are not carried forward past its month.
+        constraints: [{type: not_null}]
+      - name: captures_applied
+        data_type: integer
+        description: Captures that fed the Type 2 history (count).
+        constraints: [{type: not_null}]
+      - name: captures_partial
+        data_type: integer
+        description: Captures set aside as cut-off pages (count).
+        constraints: [{type: not_null}]
+      - name: captures_superseded
+        data_type: integer
+        description: Captures replaced by a later one in the same month (count).
+        constraints: [{type: not_null}]
+
+  - name: dim_item
+    description: >
+      One row per item. An item keeps its item_id across renames and description rewrites;
+      this row shows its current name and state.
+    constraints:
+      - type: primary_key
+        columns: [item_id]
+      - type: foreign_key
+        columns: [restaurant_key]
+        to: ref('dim_restaurant')
+        to_columns: [restaurant_key]
+    columns:
+      - name: item_id
+        data_type: text
+        description: Stable item identifier (the id of the first name the item was seen under).
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: restaurant_key
+        data_type: text
+        description: The restaurant whose menu the item is on.
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_restaurant')", field: restaurant_key}
+      - name: item_name
+        data_type: text
+        description: Name in the current version.
+        constraints: [{type: not_null}]
+      - name: original_item_name
+        data_type: text
+        description: Name when first seen. Differs from item_name when the item was renamed.
+        constraints: [{type: not_null}]
+      - name: item_label
+        data_type: text
+        description: "'<restaurant> · <item> (<size>)', for pickers and chart titles."
+        constraints: [{type: not_null}]
+      - name: is_active
+        data_type: boolean
+        description: True when the item was on the menu at the restaurant's latest capture.
+        constraints: [{type: not_null}]
+      - name: current_price_cents
+        data_type: integer
+        description: Latest price, US cents. For a retired item, its last price.
+        constraints: [{type: not_null}]
+      - name: current_portion_qty
+        data_type: numeric
+        description: Latest stated portion, in current_portion_unit. Null when the menu states none.
+      - name: current_portion_unit
+        data_type: text
+        description: oz, pieces, inch or kcal. Null when the menu states no portion.
+      - name: first_seen_at
+        data_type: timestamp with time zone
+        description: Start of the first version (UTC).
+        constraints: [{type: not_null}]
+      - name: last_changed_at
+        data_type: timestamp with time zone
+        description: Start of the current version (UTC).
+        constraints: [{type: not_null}]
+      - name: version_count
+        data_type: integer
+        description: Versions in dim_item_history (count).
+        constraints: [{type: not_null}]
+      - name: rename_count
+        data_type: integer
+        description: Times the item was matched across a rename (count).
+        constraints: [{type: not_null}]
+
+  - name: dim_item_history
+    description: >
+      Type 2 history: one row per version of each item. A version starts when the price, the
+      description or the listed/retired state changes and ends when the next one starts.
+    constraints:
+      - type: primary_key
+        columns: [item_version_id]
+      - type: foreign_key
+        columns: [item_id]
+        to: ref('dim_item')
+        to_columns: [item_id]
+      - type: unique
+        columns: [item_id, effective_from]
+      - type: check
+        expression: "effective_to is null or effective_to > effective_from"
+      - type: check
+        expression: "is_current = (effective_to is null)"
+    columns:
+      - name: item_version_id
+        data_type: text
+        description: Identifier of the version (dbt_scd_id of the snapshot row).
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: item_id
+        data_type: text
+        description: The item this is a version of.
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_item')", field: item_id}
+      - name: restaurant_key
+        data_type: text
+        description: The restaurant.
+        constraints: [{type: not_null}]
+      - name: version_no
+        data_type: integer
+        description: 1 for the first version of the item, then 2, 3, ...
+        constraints: [{type: not_null}]
+      - name: effective_from
+        data_type: timestamp with time zone
+        description: When the version took effect, inclusive (UTC). The capture that first showed it.
+        constraints: [{type: not_null}]
+      - name: effective_to
+        data_type: timestamp with time zone
+        description: When the version expired, exclusive (UTC). Null for the current version.
+      - name: is_current
+        data_type: boolean
+        description: True for the latest version of the item.
+        constraints: [{type: not_null}]
+      - name: is_listed
+        data_type: boolean
+        description: False for a version that records the item being off the menu.
+        constraints: [{type: not_null}]
+      - name: item_name
+        data_type: text
+        description: Item name as written when the version started.
+        constraints: [{type: not_null}]
+      - name: section
+        data_type: text
+        description: Menu section. Nullable.
+      - name: size
+        data_type: text
+        description: Size or variant as written. Nullable.
+      - name: description
+        data_type: text
+        description: Description as written. Nullable.
+      - name: price_cents
+        data_type: integer
+        description: Price, US cents. On an unlisted version, the last price before it left.
+        constraints: [{type: not_null}]
+      - name: price_usd
+        data_type: numeric
+        description: Price, US dollars.
+        constraints: [{type: not_null}]
+      - name: portion_qty
+        data_type: numeric
+        description: Stated portion parsed from size, name or description, in portion_unit. Null when none is stated.
+      - name: portion_unit
+        data_type: text
+        description: oz (weight or volume), pieces, inch or kcal. Null when no portion is stated.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["oz", "pieces", "inch", "kcal"]}
+      - name: unit_price_cents
+        data_type: numeric
+        description: "price_cents / portion_qty, i.e. cents per oz, piece, inch or kcal. Null without a portion."
+      - name: is_price_outlier
+        data_type: boolean
+        description: True when the price is more than 4x away from the item's median (a typo). Excluded from price changes and the index.
+        constraints: [{type: not_null}]
+
+  - name: fct_item_changes
+    description: >
+      One row per change to an item. change_type is one of item_added, item_retired,
+      item_returned, item_renamed, price_increase, price_decrease, portion_decrease,
+      portion_increase, description_rewrite.
+    constraints:
+      - type: primary_key
+        columns: [change_id]
+      - type: foreign_key
+        columns: [item_id]
+        to: ref('dim_item')
+        to_columns: [item_id]
+      - type: foreign_key
+        columns: [item_version_id]
+        to: ref('dim_item_history')
+        to_columns: [item_version_id]
+    columns:
+      - name: change_id
+        data_type: text
+        description: Identifier of the change.
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: item_id
+        data_type: text
+        description: The item that changed.
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_item')", field: item_id}
+      - name: restaurant_key
+        data_type: text
+        description: The restaurant.
+        constraints: [{type: not_null}]
+      - name: item_version_id
+        data_type: text
+        description: The version the change produced.
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_item_history')", field: item_version_id}
+      - name: changed_at
+        data_type: timestamp with time zone
+        description: When the change was first observed (UTC). The true change happened between the previous capture and this one.
+        constraints: [{type: not_null}]
+      - name: changed_month
+        data_type: date
+        description: First day of the UTC month of changed_at.
+        constraints: [{type: not_null}]
+      - name: change_type
+        data_type: text
+        description: The classification.
+        constraints: [{type: not_null}]
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [item_added, item_retired, item_returned, item_renamed, price_increase,
+                         price_decrease, portion_decrease, portion_increase, description_rewrite]
+      - name: item_name
+        data_type: text
+        description: Item name after the change.
+        constraints: [{type: not_null}]
+      - name: value_before
+        data_type: text
+        description: The changed attribute before, as text ('$8.95', '14.00 oz', a name, a description). Nullable.
+      - name: value_after
+        data_type: text
+        description: The changed attribute after, as text. Nullable.
+      - name: pct_change
+        data_type: numeric
+        description: Percent change for price and portion changes; null for the other types.
+      - name: price_cents_before
+        data_type: integer
+        description: Price before the change, US cents. Null for item_added.
+      - name: price_cents_after
+        data_type: integer
+        description: Price after the change, US cents.
+        constraints: [{type: not_null}]
+      - name: portion_qty_before
+        data_type: numeric
+        description: Portion before, when both versions state one in the same unit.
+      - name: portion_qty_after
+        data_type: numeric
+        description: Portion after, when both versions state one in the same unit.
+      - name: portion_unit
+        data_type: text
+        description: Unit of the two portion columns.
+
+  - name: fct_shrinkflation_events
+    description: >
+      Portion cuts that raised the price per unit: the stated portion fell by at least 2% and
+      price / portion rose. One row per event.
+    constraints:
+      - type: primary_key
+        columns: [shrinkflation_event_id]
+      - type: foreign_key
+        columns: [item_id]
+        to: ref('dim_item')
+        to_columns: [item_id]
+      - type: check
+        expression: "portion_qty_after < portion_qty_before and unit_price_pct_change > 0"
+    columns:
+      - name: shrinkflation_event_id
+        data_type: text
+        description: Identifier; equals the change_id of the portion_decrease in fct_item_changes.
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: "ref('fct_item_changes')", field: change_id}
+      - name: item_id
+        data_type: text
+        description: The item.
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_item')", field: item_id}
+      - name: restaurant_key
+        data_type: text
+        description: The restaurant.
+        constraints: [{type: not_null}]
+      - name: detected_at
+        data_type: timestamp with time zone
+        description: Capture that first showed the smaller portion (UTC).
+        constraints: [{type: not_null}]
+      - name: detected_month
+        data_type: date
+        description: First day of the UTC month of detected_at.
+        constraints: [{type: not_null}]
+      - name: item_name
+        data_type: text
+        description: Item name at detection.
+        constraints: [{type: not_null}]
+      - name: portion_unit
+        data_type: text
+        description: oz, pieces, inch or kcal.
+        constraints: [{type: not_null}]
+      - name: portion_qty_before
+        data_type: numeric
+        description: Stated portion before.
+        constraints: [{type: not_null}]
+      - name: portion_qty_after
+        data_type: numeric
+        description: Stated portion after.
+        constraints: [{type: not_null}]
+      - name: portion_pct_change
+        data_type: numeric
+        description: Percent change in portion (negative).
+        constraints: [{type: not_null}]
+      - name: price_cents_before
+        data_type: integer
+        description: Price before, US cents.
+        constraints: [{type: not_null}]
+      - name: price_cents_after
+        data_type: integer
+        description: Price after, US cents.
+        constraints: [{type: not_null}]
+      - name: price_pct_change
+        data_type: numeric
+        description: Percent change in the menu price at the same time. Often 0.
+        constraints: [{type: not_null}]
+      - name: unit_price_pct_change
+        data_type: numeric
+        description: "Percent change in price per unit of portion (positive). This is the hidden price rise."
+        constraints: [{type: not_null}]
+      - name: evidence_basis
+        data_type: text
+        description: "'stated portion' (weight, volume, count, length) or 'calorie count' (weaker: recipes are reformulated)."
+        constraints: [{type: not_null}]
+      - name: city
+        data_type: text
+        description: City of the restaurant.
+        constraints: [{type: not_null}]
+      - name: cuisine
+        data_type: text
+        description: Cuisine of the restaurant.
+        constraints: [{type: not_null}]
+      - name: source_system
+        data_type: text
+        description: wayback or synthetic.
+        constraints: [{type: not_null}]
+
+  - name: fct_price_index
+    description: >
+      Chained matched-model Jevons price index of menu prices, monthly, per city and cuisine
+      (cuisine = 'all' for the whole city). Method and rebasing are documented in the model SQL
+      and in docs/INDEX_METHOD.md.
+    constraints:
+      - type: primary_key
+        columns: [city, cuisine, price_month]
+      - type: check
+        expression: "price_index > 0 and unit_price_index > 0"
+    columns:
+      - name: city
+        data_type: text
+        description: City.
+        constraints: [{type: not_null}]
+      - name: cuisine
+        data_type: text
+        description: Cuisine, or 'all'.
+        constraints: [{type: not_null}]
+      - name: price_month
+        data_type: date
+        description: First day of the month; the index value is for prices at the end of it.
+        constraints: [{type: not_null}]
+      - name: price_index
+        data_type: numeric
+        description: Index of menu prices, base_month = 100.
+        constraints: [{type: not_null}]
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 20, max_value: 500}
+      - name: unit_price_index
+        data_type: numeric
+        description: Index of price per unit of stated portion, base_month = 100. Above price_index when portions shrank.
+        constraints: [{type: not_null}]
+      - name: monthly_pct_change
+        data_type: numeric
+        description: Percent change of price_index from the previous month.
+        constraints: [{type: not_null}]
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: -25, max_value: 25}
+              # cells of a few restaurants legitimately jump when one of them reprices its whole menu
+              config: {where: "restaurant_count >= 5"}
+      - name: base_month
+        data_type: date
+        description: The month this series equals 100 in. MIM_INDEX_BASE_MONTH, or the series' first month if it starts later.
+        constraints: [{type: not_null}]
+      - name: restaurant_count
+        data_type: integer
+        description: Restaurants in the basket this month (count).
+        constraints: [{type: not_null}]
+      - name: item_count
+        data_type: integer
+        description: Items priced in both this month and the previous one (count).
+        constraints: [{type: not_null}]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [city, cuisine, price_month]}
+
+  - name: fct_inflation_vs_cpi
+    description: >
+      Whole-city menu index next to the official CPI "Food away from home" for that city, both
+      equal to 100 in base_month. One row per city and month.
+    constraints:
+      - type: primary_key
+        columns: [city, price_month]
+    columns:
+      - name: city
+        data_type: text
+        description: City.
+        constraints: [{type: not_null}]
+      - name: price_month
+        data_type: date
+        description: First day of the month.
+        constraints: [{type: not_null}]
+      - name: base_month
+        data_type: date
+        description: The month both indexes equal 100 in.
+        constraints: [{type: not_null}]
+      - name: menu_price_index
+        data_type: numeric
+        description: Menu price index, base_month = 100.
+        constraints: [{type: not_null}]
+      - name: menu_unit_price_index
+        data_type: numeric
+        description: Portion-adjusted menu price index, base_month = 100.
+        constraints: [{type: not_null}]
+      - name: cpi_index
+        data_type: numeric
+        description: Official CPI rebased to base_month = 100. Null in months with no published value.
+      - name: menu_yoy_pct
+        data_type: numeric
+        description: Percent change of menu_price_index over 12 months. Null in the first year.
+      - name: cpi_yoy_pct
+        data_type: numeric
+        description: Percent change of cpi_index over 12 months. Null when either month is unpublished.
+      - name: index_gap
+        data_type: numeric
+        description: menu_price_index minus cpi_index, in index points. Null when cpi_index is.
+      - name: cpi_series_id
+        data_type: text
+        description: The FRED series compared against. Null when the city has none.
+      - name: cpi_frequency
+        data_type: text
+        description: monthly, bimonthly or discontinued. Explains gaps in cpi_index.
+      - name: restaurant_count
+        data_type: integer
+        description: Restaurants in the menu basket this month (count).
+        constraints: [{type: not_null}]
+      - name: item_count
+        data_type: integer
+        description: Items in the menu basket this month (count).
+        constraints: [{type: not_null}]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [city, price_month]}
+
+  - name: fct_menu_churn
+    description: Items added, retired, returned and renamed per restaurant type, cuisine and calendar year.
+    constraints:
+      - type: primary_key
+        columns: [restaurant_type, cuisine, churn_year]
+    columns:
+      - name: restaurant_type
+        data_type: text
+        description: chain or independent.
+        constraints: [{type: not_null}]
+      - name: cuisine
+        data_type: text
+        description: Cuisine.
+        constraints: [{type: not_null}]
+      - name: churn_year
+        data_type: integer
+        description: Calendar year (UTC).
+        constraints: [{type: not_null}]
+      - name: restaurant_count
+        data_type: integer
+        description: Restaurants with a menu in January of the year (count).
+        constraints: [{type: not_null}]
+      - name: items_at_start
+        data_type: integer
+        description: Items on those menus in January (count). 0 when nothing was observed that January.
+        constraints: [{type: not_null}]
+      - name: items_added
+        data_type: integer
+        description: New items during the year, excluding each restaurant's first capture (count).
+        constraints: [{type: not_null}]
+      - name: items_retired
+        data_type: integer
+        description: Items that left the menu during the year (count). A rename is not a retirement.
+        constraints: [{type: not_null}]
+      - name: items_returned
+        data_type: integer
+        description: Items that came back after being off the menu (count).
+        constraints: [{type: not_null}]
+      - name: items_renamed
+        data_type: integer
+        description: Items matched across a rename (count).
+        constraints: [{type: not_null}]
+      - name: retire_rate_pct
+        data_type: numeric
+        description: items_retired as a percent of items_at_start. Null when items_at_start is 0.
+      - name: add_rate_pct
+        data_type: numeric
+        description: items_added as a percent of items_at_start. Null when items_at_start is 0.
+      - name: is_partial_year
+        data_type: boolean
+        description: True for the current, unfinished year.
+        constraints: [{type: not_null}]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [restaurant_type, cuisine, churn_year]}
+
+  - name: fct_capture_quality
+    description: Per source and month, how many captures fed the history and how many were set aside.
+    constraints:
+      - type: primary_key
+        columns: [source_system, captured_month]
+    columns:
+      - name: source_system
+        data_type: text
+        description: wayback or synthetic.
+        constraints: [{type: not_null}]
+      - name: captured_month
+        data_type: date
+        description: First day of the month.
+        constraints: [{type: not_null}]
+      - name: captures_applied
+        data_type: integer
+        description: Captures used (count).
+        constraints: [{type: not_null}]
+      - name: captures_partial
+        data_type: integer
+        description: Captures set aside because they had under half the previous capture's items (count).
+        constraints: [{type: not_null}]
+      - name: captures_superseded
+        data_type: integer
+        description: Captures replaced by a later capture in the same month (count).
+        constraints: [{type: not_null}]
+      - name: captures_late
+        data_type: integer
+        description: Captures loaded after their month was applied to the history; not in it until a rebuild (count).
+        constraints: [{type: not_null}]
+      - name: restaurants_captured
+        data_type: integer
+        description: Distinct restaurants captured (count).
+        constraints: [{type: not_null}]
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [source_system, captured_month]}
+
+  - name: fct_build_info
+    description: One row describing the build the marts came from. The report uses it to show how current the data is.
+    constraints:
+      - type: primary_key
+        columns: [built_at]
+    columns:
+      - name: built_at
+        data_type: timestamp with time zone
+        description: When this build ran (UTC).
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: raw_loaded_through
+        data_type: timestamp with time zone
+        description: Newest raw menu load included (UTC).
+        constraints: [{type: not_null}]
+      - name: latest_capture_at
+        data_type: timestamp with time zone
+        description: Most recent menu capture of any restaurant (UTC).
+        constraints: [{type: not_null}]
+      - name: latest_index_month
+        data_type: date
+        description: Last month the price index covers. Null until two consecutive months of menus exist.
+      - name: latest_cpi_month
+        data_type: date
+        description: Last month any official CPI series covers. Null when no CPI has been loaded.
+      - name: index_base_month
+        data_type: date
+        description: The configured base month (MIM_INDEX_BASE_MONTH).
+        constraints: [{type: not_null}]

@@ -1,0 +1,53 @@
+-- Serves: listing_features_comparables (source_id, model_base): the comparable-listings lookup for one model
+-- Data: source 'craigslist', 360,863 listings
+
+WITH cars AS (
+  SELECT DISTINCT ON (l.vehicle_key) l.listing_id, l.posted_at, l.price, l.year, l.odometer, l.condition, f.trim,
+         l.state, l.region, (abs(l.year - 2015) + coalesce(abs(l.odometer - 80000) / 25000.0, 1.0))::float8 AS distance
+  FROM listing_features f JOIN listing l USING (source_id, listing_id)
+  WHERE f.source_id = %(source)s AND f.model_base = 'camry' AND l.make = 'toyota' AND l.year BETWEEN 2012 AND 2018
+  ORDER BY l.vehicle_key, l.posted_at DESC)
+SELECT * FROM cars ORDER BY distance, listing_id LIMIT 11;
+
+Limit  (cost=21533.33..21533.36 rows=11 width=64) (actual time=100.865..106.279 rows=11.00 loops=1)
+  Buffers: shared hit=14707 read=6592
+  ->  Sort  (cost=21533.33..21533.99 rows=263 width=64) (actual time=100.863..106.275 rows=11.00 loops=1)
+        Sort Key: cars.distance, cars.listing_id
+        Sort Method: top-N heapsort  Memory: 27kB
+        Buffers: shared hit=14707 read=6592
+        ->  Subquery Scan on cars  (cost=21493.55..21527.47 rows=263 width=64) (actual time=98.556..105.897 rows=1100.00 loops=1)
+              Buffers: shared hit=14704 read=6592
+              ->  Unique  (cost=21493.55..21524.84 rows=263 width=85) (actual time=98.553..105.671 rows=1100.00 loops=1)
+                    Buffers: shared hit=14704 read=6592
+                    ->  Gather Merge  (cost=21493.55..21524.18 rows=263 width=85) (actual time=98.553..105.362 rows=1770.00 loops=1)
+                          Workers Planned: 2
+                          Workers Launched: 2
+                          Buffers: shared hit=14704 read=6592
+                          ->  Sort  (cost=20493.53..20493.80 rows=110 width=85) (actual time=66.180..66.216 rows=590.00 loops=3)
+                                Sort Key: l.vehicle_key, l.posted_at DESC
+                                Sort Method: quicksort  Memory: 163kB
+                                Buffers: shared hit=14704 read=6592
+                                Worker 0:  Sort Method: quicksort  Memory: 70kB
+                                Worker 1:  Sort Method: quicksort  Memory: 62kB
+                                ->  Nested Loop  (cost=74.47..20489.80 rows=110 width=85) (actual time=4.129..63.564 rows=590.00 loops=3)
+                                      Buffers: shared hit=14672 read=6592
+                                      ->  Parallel Bitmap Heap Scan on listing_features f  (cost=74.05..8929.66 rows=2180 width=20) (actual time=2.363..11.770 rows=1529.33 loops=3)
+                                            Recheck Cond: ((source_id = '2'::smallint) AND (model_base = 'camry'::text))
+                                            Heap Blocks: exact=1525
+                                            Buffers: shared hit=673 read=2231
+                                            Worker 0:  Heap Blocks: exact=728
+                                            Worker 1:  Heap Blocks: exact=604
+                                            ->  Bitmap Index Scan on listing_features_comparables  (cost=0.00..72.74 rows=5232 width=0) (actual time=1.065..1.065 rows=4588.00 loops=1)
+                                                  Index Cond: ((source_id = '2'::smallint) AND (model_base = 'camry'::text))
+                                                  Index Searches: 1
+                                                  Buffers: shared read=7
+                                      ->  Index Scan using listing_pkey on listing l  (cost=0.42..5.30 rows=1 width=76) (actual time=0.032..0.032 rows=0.39 loops=4588)
+                                            Index Cond: ((source_id = '2'::smallint) AND (listing_id = f.listing_id))
+                                            Filter: ((year >= 2012) AND (year <= 2018) AND (make = 'toyota'::text))
+                                            Rows Removed by Filter: 1
+                                            Index Searches: 4588
+                                            Buffers: shared hit=13999 read=4361
+Planning:
+  Buffers: shared hit=195 read=20
+Planning Time: 8.135 ms
+Execution Time: 106.414 ms

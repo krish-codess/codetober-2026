@@ -1,0 +1,51 @@
+{
+  "name": "sql-dungeon",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "data": "node pipeline/data.ts",
+    "content": "node pipeline/author.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "dev:api": "node --watch api/src/main.ts",
+    "build": "vite build --config web/vite.config.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --pool=threads --no-file-parallelism",
+    "e2e": "playwright test",
+    "migrate": "node api/src/main.ts migrate",
+    "openapi": "node api/src/main.ts openapi docs/openapi.json"
+  },
+  "dependencies": {
+    "@duckdb/duckdb-wasm": "1.32.0",
+    "@fastify/cors": "^11.1.0",
+    "@fastify/swagger": "^9.9.2",
+    "apache-arrow": "17.0.0",
+    "fastify": "^5.12.7",
+    "fastify-type-provider-zod": "^7.0.0",
+    "pg": "^8.23.1",
+    "prom-client": "^15.1.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.7",
+    "@types/node": "^26.6.4",
+    "@types/pg": "^8.15.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "jsdom": "^29.1.1",
+    "monaco-editor": "0.52.2",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3",
+    "yaml": "^2.9.1"
+  }
+}

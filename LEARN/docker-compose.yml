@@ -1,0 +1,120 @@
+# cp .env.example .env   (replace each CHANGE_ME)   &&   docker compose up --build --wait
+#   -> http://localhost:8080   the valuation page (nginx) in front of the API
+#
+# Start order: db -> migrate -> batch (download or generate, ingest, features, train; idempotent) -> api -> web.
+# The scheduler then runs one tick a day: new files in the inbox volume, features, drift check, retrain if due.
+# Each service connects to PostgreSQL with its own least-privilege user.
+#
+# docker compose run --rm batch train --source "$CARPRICE_SOURCE"     retrain now
+# docker compose run --rm batch retire <model-id>                     roll back to the previous model
+# docker compose run --rm batch drift --source "$CARPRICE_SOURCE"     check the served model against new listings
+
+x-app: &app
+  build:
+    context: .
+    target: app
+    args:
+      CODE_VERSION: ${CARPRICE_CODE_VERSION:-unknown}
+  image: carprice-app:${CARPRICE_IMAGE_TAG:-local}
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-app-env: &app-env
+  CARPRICE_ENV: ${CARPRICE_ENV:-production}
+  CARPRICE_SOURCE: ${CARPRICE_SOURCE:-craigslist}
+  CARPRICE_DATA_DIR: /data
+  CARPRICE_READ_TOKEN: ${CARPRICE_READ_TOKEN:?set CARPRICE_READ_TOKEN in .env}
+  CARPRICE_ADMIN_TOKEN: ${CARPRICE_ADMIN_TOKEN:?set CARPRICE_ADMIN_TOKEN in .env}
+  CARPRICE_LOG_LEVEL: ${CARPRICE_LOG_LEVEL:-INFO}
+
+x-batch-db: &batch-db
+  CARPRICE_BATCH_DATABASE_URL: postgresql://carprice_batch:${CARPRICE_BATCH_DB_PASSWORD}@db:5432/carprice
+  CARPRICE_DATABASE_URL: postgresql://carprice_batch:${CARPRICE_BATCH_DB_PASSWORD}@db:5432/carprice
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: carprice_owner
+      POSTGRES_PASSWORD: ${CARPRICE_OWNER_DB_PASSWORD:?set CARPRICE_OWNER_DB_PASSWORD in .env}
+      POSTGRES_DB: carprice
+      CARPRICE_API_DB_PASSWORD: ${CARPRICE_API_DB_PASSWORD:?set CARPRICE_API_DB_PASSWORD in .env}
+      CARPRICE_BATCH_DB_PASSWORD: ${CARPRICE_BATCH_DB_PASSWORD:?set CARPRICE_BATCH_DB_PASSWORD in .env}
+    volumes:
+      - carprice-db:/var/lib/postgresql
+      - ./deploy/init-roles.sh:/docker-entrypoint-initdb.d/init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carprice_owner -d carprice"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["migrate"]
+    environment:
+      <<: *app-env
+      CARPRICE_MIGRATE_DATABASE_URL: postgresql://carprice_owner:${CARPRICE_OWNER_DB_PASSWORD}@db:5432/carprice
+    depends_on:
+      db: { condition: service_healthy }
+
+  batch:
+    <<: *app
+    command: ["seed", "--listings", "${CARPRICE_SEED_LISTINGS:-30000}"]
+    environment:
+      <<: [*app-env, *batch-db]
+    volumes:
+      - carprice-data:/data
+    tmpfs: [/tmp]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  scheduler:
+    <<: *app
+    command: ["schedule", "--source", "${CARPRICE_SOURCE:-craigslist}", "--inbox", "/data/inbox", "--every-hours", "${CARPRICE_TICK_HOURS:-24}", "--retrain-after-days", "${CARPRICE_RETRAIN_DAYS:-7}"]
+    environment:
+      <<: [*app-env, *batch-db]
+    volumes:
+      - carprice-data:/data
+    tmpfs: [/tmp]
+    depends_on:
+      batch: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    command: ["serve", "--host", "0.0.0.0"]
+    environment:
+      <<: *app-env
+      CARPRICE_DATABASE_URL: postgresql://carprice_api:${CARPRICE_API_DB_PASSWORD}@db:5432/carprice
+    volumes:
+      - carprice-data:/data:ro # the API reads model artifacts; it never writes them
+    depends_on:
+      batch: { condition: service_completed_successfully }
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+    image: carprice-web:${CARPRICE_IMAGE_TAG:-local}
+    ports:
+      - "${CARPRICE_PORT:-8080}:8080"
+    depends_on:
+      api: { condition: service_healthy }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  carprice-data:
+  carprice-db:

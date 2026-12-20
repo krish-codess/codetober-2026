@@ -1,0 +1,13 @@
+-- Serves: listing_by_day (source_id, posted_day): reading one posting day to rebuild its features
+-- Data: source 'craigslist', 360,863 listings
+
+SELECT listing_id, posted_at, year, make, model, odometer, cylinders, condition FROM listing WHERE source_id = %(source)s AND posted_day = '2021-04-20';
+
+Index Scan using listing_by_day on listing  (cost=0.42..12174.80 rows=9003 width=52) (actual time=0.072..10.269 rows=9050.00 loops=1)
+  Index Cond: ((source_id = '2'::smallint) AND (posted_day = '2021-04-20'::date))
+  Index Searches: 1
+  Buffers: shared hit=35 read=643
+Planning:
+  Buffers: shared hit=8 read=3
+Planning Time: 0.546 ms
+Execution Time: 10.611 ms

@@ -1,0 +1,29 @@
+# Restore rehearsal, 2026-10-13T08:06Z, PostgreSQL 18.3, development cluster
+
+$ pg_dump "$MIM_ADMIN_URL" --schema=raw --format=custom --file=mim-raw.dump
+# 9 s, 13M
+
+$ createdb mim_restore   # an empty database
+NOTICE:  database "mim_restore" does not exist, skipping
+$ MIM_ADMIN_URL=<mim_restore> mim db migrate
+
+$ pg_restore --dbname=<mim_restore> --data-only --disable-triggers mim-raw.dump
+# exit 0, 28 s
+
+# row counts and a content checksum, source database
+capture checksum|231041451649
+cpi_observation|5220
+landing_file|753
+menu_item_capture|464285
+quarantine|1890
+
+# the same, restored database
+capture checksum|231041451649
+cpi_observation|5220
+landing_file|753
+menu_item_capture|464285
+quarantine|1890
+
+# raw is still append-only after the restore
+ERROR:  raw.landing_file is append-only (DELETE attempted)
+CONTEXT:  PL/pgSQL function raw.forbid_mutation() line 3 at RAISE

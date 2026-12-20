@@ -1,0 +1,21 @@
+-- raw.landing_file (file_sha256), primary key
+-- Loader idempotency: has this file been loaded? Runs once per landed file.
+select 1 from raw.landing_file where file_sha256 = repeat('0', 64);
+
+== with the index ==
+Seq Scan on landing_file  (cost=0.00..35.30 rows=4 width=4) (actual time=0.246..0.246 rows=0.00 loops=1)
+  Filter: ((file_sha256)::text = '0000000000000000000000000000000000000000000000000000000000000000'::text)
+  Rows Removed by Filter: 753
+  Buffers: shared hit=24
+Planning:
+  Buffers: shared hit=10 read=2
+Planning Time: 1.015 ms
+Execution Time: 0.257 ms
+
+== index scans disabled ==
+Seq Scan on landing_file  (cost=0.00..35.30 rows=4 width=4) (actual time=0.191..0.191 rows=0.00 loops=1)
+  Filter: ((file_sha256)::text = '0000000000000000000000000000000000000000000000000000000000000000'::text)
+  Rows Removed by Filter: 753
+  Buffers: shared hit=24
+Planning Time: 0.031 ms
+Execution Time: 0.196 ms

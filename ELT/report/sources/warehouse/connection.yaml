@@ -1,0 +1,5 @@
+# Host, port, database, user and password come from the environment, set from MIM_REPORTER_URL by
+# `mim report <script>` (EVIDENCE_SOURCE__warehouse__host and friends). The report connects as
+# mim_reporter, which can read marts.* and nothing else.
+name: warehouse
+type: postgres

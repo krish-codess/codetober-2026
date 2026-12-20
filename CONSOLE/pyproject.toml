@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whymoved"
+version = "0.1.0"
+description = "Why did the number move: a metrics console that attaches the reason to every chart"
+requires-python = ">=3.11"
+# Pinned exactly: committed measurements are only reproducible against these. The statistics are
+# stdlib (math, statistics); there is deliberately no numpy/scipy/pandas.
+dependencies = [
+  "fastapi==0.143.0",
+  "uvicorn==0.54.0",
+  "psycopg[binary,pool]==3.3.6",
+  "alembic==1.20.0",
+  "prometheus-client==0.26.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1", "hypothesis==6.168.5", "httpx==0.28.1", "ruff==0.16.10", "mypy==2.4.0"]
+
+[project.scripts]
+whymoved = "whymoved.cli:main"
+
+[tool.setuptools]
+packages = ["whymoved"]
+
+[tool.setuptools.package-data]
+whymoved = ["py.typed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S608"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501", "S608"]
+"migrations/*" = ["E501"]
+"scripts/*" = ["E501", "S608"]
+# User-facing messages and SQL read better on one line.
+"whymoved/*" = ["E501"]
+
+[tool.mypy]
+files = ["whymoved"]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+disallow_untyped_calls = false
+warn_return_any = false
+disallow_any_generics = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["integration: needs a real PostgreSQL (WHYMOVED_TEST_ADMIN_URL)"]

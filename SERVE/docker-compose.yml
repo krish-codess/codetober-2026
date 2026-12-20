@@ -1,0 +1,95 @@
+# A primary, two streaming replicas (replica2 applies WAL 3 s late on purpose), the proxy and the dashboard.
+#
+#   cp .env.example .env    # then change every password and token
+#   docker compose up -d --build
+#   psql "postgres://app:app-client-password@127.0.0.1:6432/shop"    # clients connect to the proxy
+#   open http://127.0.0.1:8080                                         # dashboard (admin or viewer token)
+#
+# ops/dev-cluster.sh starts the same three databases as plain processes for machines without Docker.
+
+x-postgres: &postgres
+  image: postgres:18-alpine
+  restart: unless-stopped
+  env_file: .env
+  healthcheck:
+    test: ["CMD", "pg_isready", "-U", "postgres"]
+    interval: 2s
+    retries: 30
+
+services:
+  primary:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: postgres
+    volumes:
+      - primary:/var/lib/postgresql
+      - ./ops/postgres/primary-init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ./ops/postgres/roles.sql:/opt/tensock/roles.sql:ro
+
+  replica1: &replica
+    <<: *postgres
+    depends_on:
+      primary: { condition: service_healthy }
+    environment:
+      PRIMARY_HOST: primary
+      SLOT_NAME: replica1
+      PGDATA: /var/lib/postgresql/data
+    entrypoint: ["/bin/sh", "/opt/tensock/replica-entrypoint.sh"]
+    volumes:
+      - replica1:/var/lib/postgresql
+      - ./ops/postgres/replica-entrypoint.sh:/opt/tensock/replica-entrypoint.sh:ro
+
+  replica2:
+    <<: *replica
+    environment:
+      PRIMARY_HOST: primary
+      SLOT_NAME: replica2
+      PGDATA: /var/lib/postgresql/data
+      APPLY_DELAY: 3s
+    volumes:
+      - replica2:/var/lib/postgresql
+      - ./ops/postgres/replica-entrypoint.sh:/opt/tensock/replica-entrypoint.sh:ro
+
+  # One-shot: schema migrations, then the deterministic seed (generate is byte-identical for a seed;
+  # load quarantines defective rows and is idempotent, so re-running it is safe).
+  migrate:
+    build: { context: ., target: tools }
+    image: tensock-tools:${TENSOCK_TAG:-latest}
+    depends_on:
+      primary: { condition: service_healthy }
+    env_file: .env
+    environment:
+      MIGRATE_DSN: postgres://migrator:${MIGRATOR_PASSWORD}@primary:5432/shop
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["loadgen migrate up && loadgen generate --out /tmp/raw && loadgen load --dir /tmp/raw"]
+    restart: "no"
+
+  proxy:
+    build: .
+    image: tensock:${TENSOCK_TAG:-latest}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      replica1: { condition: service_healthy }
+      replica2: { condition: service_healthy }
+    env_file: .env
+    environment:
+      TS_ADMIN_LISTEN: 0.0.0.0:9930
+    ports:
+      - "127.0.0.1:6432:6432"
+      - "127.0.0.1:9930:9930"
+    stop_grace_period: 30s # serve() drains active transactions for up to 25 s on SIGTERM
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: tensock-web:${TENSOCK_TAG:-latest}
+    depends_on:
+      proxy: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+volumes:
+  primary:
+  replica1:
+  replica2:

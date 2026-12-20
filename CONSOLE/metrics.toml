@@ -1,0 +1,94 @@
+# Metric definitions: the one place a number on the console is defined. `whymoved define` validates this file and
+# syncs it to the database; a changed definition is recomputed from the warehouse, a removed one is retired.
+#
+#   dataset          warehouse dataset the metric sums (see whymoved/load.py DATASETS)
+#   filter           dimension values to keep, e.g. { agent = "user" }
+#   dimensions       what a change is attributed across (1-4 of the dataset's dimensions)
+#   grain            day | week (ISO weeks, Monday first)
+#   owner            the user who owns it: may annotate it, is named on its card
+#   target           optional { kind = "at_least" | "at_most", value = ... } per period
+#   freshness_hours  how old the newest period may be before the card says stale
+#   min_effect       smallest relative move worth reporting, however significant (0.03 = 3%)
+
+[[metric]]
+name = "wiki_pageviews"
+title = "Wikipedia pageviews by people"
+description = "Daily pageviews of eight large Wikipedias (en, de, ja, es, fr, ru, it, zh) by human readers, every access method."
+unit = "views"
+dataset = "wiki_pageviews"
+filter = { agent = "user" }
+dimensions = ["access", "project"]
+grain = "day"
+owner = "owner"
+target = { kind = "at_least", value = 330_000_000 }
+higher_is_better = true
+freshness_hours = 48
+min_effect = 0.04
+
+[[metric]]
+name = "wiki_pageviews_weekly"
+title = "Wikipedia pageviews by people, weekly"
+description = "The same human pageviews summed over ISO weeks: slower, but it smooths out single-day news spikes."
+unit = "views"
+dataset = "wiki_pageviews"
+filter = { agent = "user" }
+dimensions = ["access", "project"]
+grain = "week"
+owner = "owner"
+higher_is_better = true
+freshness_hours = 216
+min_effect = 0.03
+
+[[metric]]
+name = "wiki_automated_pageviews"
+title = "Automated pageviews"
+description = "Daily pageviews Wikimedia classifies as automated (bots that pretend to be browsers). A rise here is often a classification change, not traffic."
+unit = "views"
+dataset = "wiki_pageviews"
+filter = { agent = "automated" }
+dimensions = ["project", "access"]
+grain = "day"
+owner = "admin"
+higher_is_better = false
+freshness_hours = 48
+min_effect = 0.15
+
+[[metric]]
+name = "wiki_edits"
+title = "Wikipedia content edits"
+description = "Daily edits to articles on the same eight Wikipedias, by registered and anonymous editors. Wikimedia publishes this from monthly snapshots, so it lags by weeks."
+unit = "edits"
+dataset = "wiki_edits"
+dimensions = ["editor_type", "project"]
+grain = "day"
+owner = "admin"
+higher_is_better = true
+freshness_hours = 1080
+min_effect = 0.08
+
+[[metric]]
+name = "shop_orders"
+title = "Orders"
+description = "Daily completed orders across the shop's regions and sales channels (synthetic shop)."
+unit = "orders"
+dataset = "shop_orders"
+dimensions = ["region", "channel"]
+grain = "day"
+owner = "owner"
+target = { kind = "at_least", value = 45_000 }
+higher_is_better = true
+freshness_hours = 48
+min_effect = 0.04
+
+[[metric]]
+name = "shop_revenue"
+title = "Revenue"
+description = "Daily revenue of completed orders, in US dollars before refunds (synthetic shop)."
+unit = "USD"
+dataset = "shop_revenue"
+dimensions = ["region", "channel"]
+grain = "day"
+owner = "owner"
+higher_is_better = true
+freshness_hours = 48
+min_effect = 0.04

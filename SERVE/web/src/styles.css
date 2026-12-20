@@ -1,0 +1,81 @@
+:root {
+  --bg: #fbfbf9;
+  --panel: #ffffff;
+  --text: #1c1c1a;
+  --muted: #55554f;
+  --line: #d9d8d2;
+  --accent: #1f5fa8;
+  --warn-bg: #fff4e0;
+  --warn-text: #6b3e00;
+  --err-bg: #fdecec;
+  --err-text: #8a1c1c;
+  --ok: #1d6b35;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614;
+    --panel: #1f1f1c;
+    --text: #ecebe6;
+    --muted: #b3b2aa;
+    --line: #3a3a35;
+    --accent: #8cb8ef;
+    --warn-bg: #3b2a0c;
+    --warn-text: #ffd89c;
+    --err-bg: #3d1717;
+    --err-text: #ffb4b4;
+    --ok: #8fd6a3;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+.app { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { font-size: 1.2rem; margin: 24px 0 8px; }
+.tagline { color: var(--muted); margin: 4px 0 0; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.row.between { justify-content: space-between; }
+button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; min-height: 40px; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button.link { border: 0; padding: 0; min-height: 0; background: none; color: var(--accent); text-decoration: underline; }
+button.danger { border-color: var(--err-text); color: var(--err-text); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); min-height: 40px; }
+.signin label { font-weight: 600; }
+.signin input { flex: 1; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.panel.error { background: var(--err-bg); color: var(--err-text); }
+.warning { background: var(--warn-bg); color: var(--warn-text); padding: 8px 12px; border-radius: 6px; }
+.ok { color: var(--ok); font-weight: 600; }
+.err { color: var(--err-text); overflow-wrap: anywhere; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+.tile-value { font-size: 1.8rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+thead th { background: var(--bg); }
+tbody th { font-weight: 600; }
+tr.target { outline: 3px solid var(--accent); }
+meter { width: 80px; vertical-align: middle; }
+.badge { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line); white-space: nowrap; }
+.badge.up { border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.badge.down { border-color: var(--err-text); color: var(--err-text); font-weight: 700; }
+.badge.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.badge.waiting { border-color: var(--warn-text); color: var(--warn-text); font-weight: 700; }
+code.stmt { font-size: 0.8rem; overflow-wrap: anywhere; }
+.counters { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0; }
+.counters dt { color: var(--muted); }
+.counters dd { margin: 0; font-variant-numeric: tabular-nums; }
+summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 600px) {
+  .app { padding: 12px 16px; }
+  .counters { grid-template-columns: 1fr; }
+  .counters dd { margin-bottom: 6px; }
+  .tile-value { font-size: 1.4rem; }
+}

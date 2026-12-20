@@ -1,0 +1,43 @@
+-- int_capture_items (captured_month)
+-- Snapshot replay: find the captures of the cursor month. Runs once per replayed month.
+select distinct restaurant_key, captured_at from intermediate.int_capture_items where capture_status = 'applied' and captured_month = date '2019-06-01';
+
+== with the index ==
+HashAggregate  (cost=5935.63..5955.35 rows=1972 width=32) (actual time=2.148..2.167 rows=147.00 loops=1)
+  Group Key: restaurant_key, captured_at
+  Batches: 1  Memory Usage: 97kB
+  Buffers: shared read=274
+  ->  Bitmap Heap Scan on int_capture_items  (cost=24.05..5925.58 rows=2011 width=32) (actual time=0.281..1.648 rows=3013.00 loops=1)
+        Recheck Cond: (captured_month = '2019-06-01'::date)
+        Filter: (capture_status = 'applied'::text)
+        Rows Removed by Filter: 5
+        Heap Blocks: exact=268
+        Buffers: shared read=274
+        ->  Bitmap Index Scan on d5c0d68818875dd41cd6e688950be2a2  (cost=0.00..23.54 rows=2016 width=0) (actual time=0.127..0.127 rows=3018.00 loops=1)
+              Index Cond: (captured_month = '2019-06-01'::date)
+              Index Searches: 1
+              Buffers: shared read=6
+Planning:
+  Buffers: shared hit=34 read=2
+Planning Time: 0.209 ms
+Execution Time: 2.230 ms
+
+== index scans disabled ==
+Unique  (cost=23513.35..23757.62 rows=1972 width=32) (actual time=88.944..95.280 rows=147.00 loops=1)
+  Buffers: shared hit=360 read=19316
+  ->  Gather Merge  (cost=23513.35..23747.56 rows=2011 width=32) (actual time=88.944..94.980 rows=3013.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=360 read=19316
+        ->  Sort  (cost=22513.33..22515.42 rows=838 width=32) (actual time=62.146..62.193 rows=1004.33 loops=3)
+              Sort Key: restaurant_key, captured_at
+              Sort Method: quicksort  Memory: 140kB
+              Buffers: shared hit=360 read=19316
+              Worker 0:  Sort Method: quicksort  Memory: 52kB
+              Worker 1:  Sort Method: quicksort  Memory: 63kB
+              ->  Parallel Seq Scan on int_capture_items  (cost=0.00..22472.64 rows=838 width=32) (actual time=3.314..61.462 rows=1004.33 loops=3)
+                    Filter: ((capture_status = 'applied'::text) AND (captured_month = '2019-06-01'::date))
+                    Rows Removed by Filter: 153056
+                    Buffers: shared hit=268 read=19316
+Planning Time: 0.081 ms
+Execution Time: 95.322 ms

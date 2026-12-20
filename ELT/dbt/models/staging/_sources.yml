@@ -1,0 +1,175 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Append-only tables written by `mim load`. Rows are never updated or deleted (a trigger
+      refuses both), so everything downstream can be rebuilt from here.
+    schema: raw
+    loaded_at_field: loaded_at
+    freshness:
+      # The pipeline runs monthly. Past 45 days nothing new has landed for a whole cycle: the run
+      # fails before marts are published rather than republishing old numbers as current.
+      warn_after: {count: 35, period: day}
+      error_after: {count: 45, period: day}
+    tables:
+      - name: landing_file
+        description: One row per landed file, keyed by the sha256 of its bytes.
+        freshness: null
+        columns:
+          - name: file_sha256
+            description: sha256 of the file's bytes; the identity of a delivery.
+            data_tests: [unique, not_null]
+          - name: kind
+            description: "'menu' (jsonl.gz of menu lines) or 'cpi' (FRED CSV)."
+          - name: path
+            description: Where the file was when it was loaded. Informational.
+          - name: line_count
+            description: Lines in the file. Always loaded_count + quarantined_count + skipped_count (CHECK constraint).
+          - name: loaded_count
+            description: Lines that passed validation and are in raw.menu_item_capture or raw.cpi_observation.
+          - name: quarantined_count
+            description: Lines that failed validation and are in raw.quarantine.
+          - name: skipped_count
+            description: CPI only. The header line plus months FRED lists with no value.
+          - name: loaded_at
+            description: When the file was loaded (UTC).
+          - name: run_id
+            description: Correlation id of the run that loaded it; the same id is in the JSON logs and ops.stage_run.
+
+      - name: menu_item_capture
+        description: >
+          One row per menu line as it was observed in one capture of one restaurant's menu.
+          Text is stored as received; nothing is cleaned here.
+        columns:
+          - name: file_sha256
+            description: The landed file this line came from.
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments: {to: "source('raw', 'landing_file')", field: file_sha256}
+          - name: line_no
+            description: 1-based line number within the file. (file_sha256, line_no) is the primary key.
+            data_tests: [not_null]
+          - name: source_system
+            description: "'wayback' (archived price pages of national chains) or 'synthetic' (generator)."
+            data_tests:
+              - accepted_values:
+                  arguments: {values: ["wayback", "synthetic"]}
+          - name: restaurant_key
+            description: Stable identifier of the restaurant, lower-case slug.
+            data_tests: [not_null]
+          - name: restaurant_name
+            description: Display name.
+          - name: restaurant_type
+            description: "'chain' or 'independent'."
+          - name: city
+            description: City the menu applies to. 'United States' for national chain price lists.
+          - name: cuisine
+            description: Cuisine label (mexican, burgers, pizza, chinese, cafe, sandwiches, chicken).
+          - name: captured_at
+            description: When the menu was observed (UTC). For Wayback, the capture timestamp.
+            data_tests: [not_null]
+          - name: source_url
+            description: Where the capture can be viewed. Nullable.
+          - name: section
+            description: Menu section the line appeared under, as written. Nullable.
+          - name: item_name
+            description: Item name as written, including stray whitespace, capitals and symbols.
+          - name: description
+            description: Item description as written. For Wayback 2023+, the calorie count. Nullable; many menus have none.
+          - name: size
+            description: Size or variant column as written ('Large', '6 Pc.'). Nullable.
+          - name: price_text
+            description: Price exactly as written ('$8.95', '8,95', 'USD 8.95').
+          - name: price_cents
+            description: price_text parsed at the boundary, in US cents. 1 to 50000 (CHECK constraint).
+            data_tests: [not_null]
+          - name: loaded_at
+            description: When the row was loaded (UTC). Later than captured_at by years for archived data.
+
+      - name: cpi_observation
+        description: >
+          Official CPI values from FRED, one row per series, month and file (vintage). A revised
+          series lands as a new file next to the old one; staging takes the latest.
+        columns:
+          - name: file_sha256
+            description: The FRED CSV this value came from.
+          - name: series_id
+            description: BLS/FRED series id, for example CUUR0000SEFV.
+            data_tests: [not_null]
+          - name: obs_month
+            description: First day of the month the value refers to.
+            data_tests: [not_null]
+          - name: value
+            description: Index level, 1982-84 = 100, not seasonally adjusted. Greater than 0.
+          - name: loaded_at
+            description: When the row was loaded (UTC).
+
+      - name: quarantine
+        description: Lines that failed validation at the boundary, kept verbatim with the reason.
+        freshness: null
+        columns:
+          - name: file_sha256
+            description: The landed file the line came from.
+          - name: line_no
+            description: 1-based line number within the file.
+          - name: reason
+            description: "Stable code: price_unparseable, price_out_of_range, captured_at_out_of_range, invalid_json, schema:<field>:<rule>, cpi_row_unparseable."
+          - name: payload
+            description: The line as received, truncated to 10,000 characters.
+          - name: quarantined_at
+            description: When it was quarantined (UTC).
+
+  - name: ops
+    description: Pipeline bookkeeping written by `mim`.
+    schema: ops
+    tables:
+      - name: snapshot_cursor
+        description: Single row. The month `dbt snapshot` is currently being run for.
+        columns:
+          - name: singleton
+            description: Always true; primary key that keeps the table to one row.
+          - name: as_of_month
+            description: First day of the month being applied to the snapshot.
+      - name: snapshot_partition
+        description: Months already applied to snap_menu_items.
+        columns:
+          - name: partition_month
+            description: First day of the applied month. Primary key.
+          - name: captures
+            description: Restaurant captures that month contributed.
+          - name: applied_at
+            description: When the month was applied (UTC). A capture loaded after this is late.
+          - name: run_id
+            description: Correlation id of the run that applied it.
+      - name: stage_run
+        description: One row per stage execution, with rows processed and seconds taken. The pipeline's metrics.
+        columns:
+          - name: id
+            description: Surrogate key.
+          - name: run_id
+            description: Correlation id shared with the JSON logs.
+          - name: stage
+            description: load_menus, load_cpi, snapshot, dbt_build, publish, ...
+          - name: partition_key
+            description: Month (YYYY-MM) for partitioned stages. Nullable.
+          - name: status
+            description: ok, failed or skipped.
+          - name: rows
+            description: Rows processed, where that means something. Nullable.
+          - name: seconds
+            description: Wall-clock duration in seconds.
+          - name: detail
+            description: Error summary for a failed stage. Nullable.
+          - name: finished_at
+            description: When the stage finished (UTC).
+      - name: publish
+        description: One row per successful publish of the marts.
+        columns:
+          - name: published_at
+            description: When marts_build became marts (UTC).
+          - name: run_id
+            description: Correlation id of the publishing run.
+          - name: raw_max_loaded_at
+            description: Newest raw load the published marts include.

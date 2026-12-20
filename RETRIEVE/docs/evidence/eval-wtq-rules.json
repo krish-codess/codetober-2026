@@ -1,0 +1,3116 @@
+{
+  "n": 100,
+  "table_retrieval": {
+    "stage1_p_at_1": {
+      "value": 0.21,
+      "ci95": [
+        0.13,
+        0.29
+      ],
+      "n": 100
+    },
+    "stage1_recall_at_3": {
+      "value": 0.37,
+      "ci95": [
+        0.28,
+        0.47
+      ],
+      "n": 100
+    },
+    "two_stage_p_at_1": {
+      "value": 0.28,
+      "ci95": [
+        0.2,
+        0.37
+      ],
+      "n": 100
+    },
+    "two_stage_recall_at_3": {
+      "value": 0.38,
+      "ci95": [
+        0.29,
+        0.47
+      ],
+      "n": 100
+    }
+  },
+  "table_pipeline": {
+    "accuracy": {
+      "value": 0.02,
+      "ci95": [
+        0.0,
+        0.05
+      ],
+      "n": 100
+    },
+    "numeric_accuracy": {
+      "value": 0.0233,
+      "ci95": [
+        0.0,
+        0.0698
+      ],
+      "n": 43
+    },
+    "answered": {
+      "value": 0.63,
+      "ci95": [
+        0.53,
+        0.72
+      ],
+      "n": 100
+    },
+    "latency_ms": {
+      "p50": 2854.3,
+      "p95": 6213.4
+    }
+  },
+  "text_rag": {
+    "gold_table_in_top5_chunks": {
+      "value": 0.33,
+      "ci95": [
+        0.24,
+        0.42
+      ],
+      "n": 100
+    },
+    "numeric_upper_bound": {
+      "value": 0.6512,
+      "ci95": [
+        0.4884,
+        0.7907
+      ],
+      "n": 43
+    },
+    "numeric_answer_written_in_context": {
+      "value": 0.6512,
+      "ci95": [
+        0.4884,
+        0.7907
+      ],
+      "n": 43
+    }
+  },
+  "by_kind": {
+    "wtq": {
+      "n": 100,
+      "table_accuracy": 0.02,
+      "text_upper_bound": 0.42
+    }
+  },
+  "questions": [
+    {
+      "id": "nu-3705",
+      "kind": "wtq",
+      "question": "what is the total number of team?",
+      "gold": [
+        "18"
+      ],
+      "pred": 34082,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1559
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 5002.9,
+      "sql": "SELECT sum(t0.\"Attendance\") AS answer FROM read_parquet(table 529: '256') t0",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3814",
+      "kind": "wtq",
+      "question": "bruno brazil is first on the list, the writer's name is greg, but who was their editor?",
+      "gold": [
+        "Magic-Strip"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        988
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 5945.3,
+      "sql": "SELECT t0.\"Writer\" AS answer FROM read_parquet(table 988: '669') t0 JOIN read_parquet(table 1617: '444') t1 ON lower(trim(CAST(t0.\"Series\" AS VARCHAR))) = lower(trim(CAST(t1.\"Series\" AS VARCHAR))) WHERE lower(trim(t0.\"Series\")) = lower(trim('Bruno Brazil')) AND lower(trim(t1.\"Occupation\")) = lower(trim('Writer')) LIMIT 20",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-3701",
+      "kind": "wtq",
+      "question": "what are the total number of times the kingston centre is listed as a destination?",
+      "gold": [
+        "4"
+      ],
+      "pred": 21.95,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        615
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 2198.8,
+      "sql": "SELECT sum(t0.\"Time\") AS answer FROM read_parquet(table 826: '524') t0 WHERE lower(trim(t0.\"City\")) = lower(trim('Kingston'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-4160",
+      "kind": "wtq",
+      "question": "who won the clipsal 500, webb or russell?",
+      "gold": [
+        "David Russell"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1916
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 5708.8,
+      "sql": "SELECT t0.\"Rd.\" AS answer FROM read_parquet(table 1916: '714') t0 JOIN read_parquet(table 433: '17') t1 ON lower(trim(CAST(t0.\"Winner\" AS VARCHAR))) = lower(trim(CAST(t1.\"Winner\" AS VARCHAR))) WHERE lower(trim(t0.\"Event\")) = lower(trim('Clipsal 500')) AND lower(trim(t0.\"Winner\")) = lower(trim('Jonathon Webb')) AND lower(trim(t1.\"Winner\")) = lower(trim('Won')) AND NOT coalesce(t1.\"is_duplicate\", false) LIMIT 20",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-1555",
+      "kind": "wtq",
+      "question": "who had 37 appearances and no goals?",
+      "gold": [
+        "George Hepplewhite"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        914
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2185.4,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-1512",
+      "kind": "wtq",
+      "question": "what is the number of winners?",
+      "gold": [
+        "5"
+      ],
+      "pred": 1,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        623
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 3192.5,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 676: '390') t0 WHERE lower(trim(t0.\"Winners\")) = lower(trim('Winners'))",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-4193",
+      "kind": "wtq",
+      "question": "what is the number of drivers that drove a vehicle manufactored by yamaha?",
+      "gold": [
+        "7"
+      ],
+      "pred": 4,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2114
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 5010.5,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 1306: '162') t0 WHERE lower(trim(t0.\"Constructor\")) = lower(trim('Yamaha'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3897",
+      "kind": "wtq",
+      "question": "how many tournaments are listed after 1984?",
+      "gold": [
+        "4"
+      ],
+      "pred": 46,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        906
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 5407.7,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 2067: '85') t0",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-1525",
+      "kind": "wtq",
+      "question": "przemys&#322;aw czerwi&#324;ski beat his previous best pole vault of 5.65m in what year?",
+      "gold": [
+        "2010"
+      ],
+      "pred": 11611,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        790
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 3014.2,
+      "sql": "SELECT max(t0.\"Duration (Days)\") AS answer FROM read_parquet(table 534: '260') t0",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-771",
+      "kind": "wtq",
+      "question": "how many passenger car models had a straight-2 cylinder engine?",
+      "gold": [
+        "3"
+      ],
+      "pred": 3,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        746
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 0,
+      "latency_ms": 2403.8,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 746: '453') t0 WHERE lower(trim(t0.\"Cylinder\")) = lower(trim('straight-2'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-3658",
+      "kind": "wtq",
+      "question": "who was the only player to score below par?",
+      "gold": [
+        "Retief Goosen"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        812
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 1972.7,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-2485",
+      "kind": "wtq",
+      "question": "last draft pick picked by the spurs",
+      "gold": [
+        "Steve Schall"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        1894
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1774.3,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-1161",
+      "kind": "wtq",
+      "question": "how many total states have election results from 2000?",
+      "gold": [
+        "6"
+      ],
+      "pred": 2,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2173
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 1300.5,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 2173: '943') t0 WHERE lower(trim(t0.\"Most recent election results\")) = lower(trim('Most recent election results'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-742",
+      "kind": "wtq",
+      "question": "who finished at the top of the second best?",
+      "gold": [
+        "Hiroyasu Tsuchie"
+      ],
+      "pred": "211/2",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1413
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1122.6,
+      "sql": "SELECT t0.\"First TOPS\" AS \"group_0\", sum(t0.\"Second TOPS\") AS answer FROM read_parquet(table 1819: '629') t0 GROUP BY t0.\"First TOPS\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-343",
+      "kind": "wtq",
+      "question": "what was the last season played?",
+      "gold": [
+        "2012-13"
+      ],
+      "pred": "Total",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1117
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 3022.7,
+      "sql": "SELECT t0.\"Season\" AS answer FROM read_parquet(table 1182: '835') t0 WHERE lower(trim(t0.\"Club\")) = lower(trim('Last Updated')) LIMIT 20",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3245",
+      "kind": "wtq",
+      "question": "what was the average size of a 1988 guns n' roses disc?",
+      "gold": [
+        "7\""
+      ],
+      "pred": 17.35,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1055
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 5514.6,
+      "sql": "SELECT avg(t0.\"size (steps)\") AS answer FROM read_parquet(table 737: '445') t0",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-3710",
+      "kind": "wtq",
+      "question": "which episode was seen by more people, 1 or 5?",
+      "gold": [
+        "1"
+      ],
+      "pred": [
+        "\\Welcome to the Club\\\"\"",
+        "\\Train In Vain\\\"\"",
+        "\\Blind Dates and Bleeding Hearts\\\"\"",
+        "\\Maybe",
+        "\\The Past Comes Back to Haunt You\\\"\"",
+        "\\No Opportunity Necessary\\\"\"",
+        "\\To Drag & To Hold\\\"\"",
+        "\\FBI Guy\\\"\""
+      ],
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2233
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2602.8,
+      "sql": "SELECT t0.\"Episode\" AS answer FROM read_parquet(table 607: '328') t0 WHERE lower(trim(t0.\"Rank (timeslot)\")) = lower(trim('#1')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-1290",
+      "kind": "wtq",
+      "question": "what is the total number of years in which the joshua humphreys has been active?",
+      "gold": [
+        "14"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        1742
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2854.3,
+      "sql": null,
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-122",
+      "kind": "wtq",
+      "question": "how many designers do not have an associated publication?",
+      "gold": [
+        "6"
+      ],
+      "pred": 50,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        473
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 1604.1,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 473: '205') t0",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-4328",
+      "kind": "wtq",
+      "question": "which country has the top number of silver medals won?",
+      "gold": [
+        "Spain"
+      ],
+      "pred": "Italy (ITA)",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1550
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2251.3,
+      "sql": "SELECT t0.\"Country:\" AS \"group_0\", sum(t0.\"Silver:\") AS answer FROM read_parquet(table 794: '496') t0 GROUP BY t0.\"Country:\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-517",
+      "kind": "wtq",
+      "question": "what is the date of the game with the largest attendance?",
+      "gold": [
+        "16 Oct 1920"
+      ],
+      "pred": 30657,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2075
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2447.6,
+      "sql": "SELECT max(t0.\"Attendance\") AS answer FROM read_parquet(table 1853: '658') t0",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-487",
+      "kind": "wtq",
+      "question": "how many wins did the tide have by 7 points.",
+      "gold": [
+        "3"
+      ],
+      "pred": 1,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        934
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2728.2,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 2102: '881') t0 WHERE lower(trim(t0.\"Round\")) = lower(trim('7'))",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-292",
+      "kind": "wtq",
+      "question": "in which show did deborah secco play the character eva?",
+      "gold": [
+        "Homem Objeto"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        248
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1396.5,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-1558",
+      "kind": "wtq",
+      "question": "difference between final scores in the only episode to feature more than one chef per team",
+      "gold": [
+        "2"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: a comparison needs two years or two named things to compare",
+      "degraded": [],
+      "gold_tables": [
+        2078
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 2,
+      "latency_ms": 2076.9,
+      "sql": null,
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-1981",
+      "kind": "wtq",
+      "question": "which driver earned the same total points as gary rowe?",
+      "gold": [
+        "Domenic Beninca"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2186
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 0,
+      "latency_ms": 3412.2,
+      "sql": "SELECT sum(t0.\"Points\") AS answer FROM read_parquet(table 745: '452') t0 JOIN read_parquet(table 2186: '955') t1 ON t0.\"No\" = t1.\"No.\" WHERE lower(trim(t1.\"Driver\")) = lower(trim('Gary Rowe'))",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-246",
+      "kind": "wtq",
+      "question": "what is the number of total picks in the eighth round?",
+      "gold": [
+        "21"
+      ],
+      "pred": 38,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        931
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1830.7,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 2158: '93') t0",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3800",
+      "kind": "wtq",
+      "question": "in what year did the true american club finish at the top in the league?",
+      "gold": [
+        "1945/46"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        560
+      ],
+      "stage1_rank": 3,
+      "stage2_rank": null,
+      "latency_ms": 2515.7,
+      "sql": "SELECT max(t0.\"Year started\") AS answer FROM read_parquet(table 431: '168') t0 JOIN read_parquet(table 313: '37') t1 ON lower(trim(CAST(t0.\"column_7\" AS VARCHAR))) = lower(trim(CAST(t1.\"column_7\" AS VARCHAR))) WHERE lower(trim(t0.\"Leagues\")) = lower(trim('Elite League')) AND lower(trim(t1.\"Citizenship\")) = lower(trim('American'))",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-2672",
+      "kind": "wtq",
+      "question": "what was the next episode after \"do-si-do?\"",
+      "gold": [
+        "\"As Country as Apple Pie\""
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        2233
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 516.9,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-3608",
+      "kind": "wtq",
+      "question": "which driver finished in top position?",
+      "gold": [
+        "Alain Prost"
+      ],
+      "pred": "Martin Prokop",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1636
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 966.7,
+      "sql": "SELECT t0.\"Driver\" AS \"group_0\", sum(t0.\"Points\") AS answer FROM read_parquet(table 685: '399') t0 GROUP BY t0.\"Driver\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-1600",
+      "kind": "wtq",
+      "question": "name an opponent that scored no more than 1 point against them.",
+      "gold": [
+        "Syria"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: a comparison needs two years or two named things to compare",
+      "degraded": [],
+      "gold_tables": [
+        1419
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2590.1,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-4252",
+      "kind": "wtq",
+      "question": "who was the only driver to drive a talbot in this race?",
+      "gold": [
+        "Clemente Biondetti"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        2041
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2266.5,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-1914",
+      "kind": "wtq",
+      "question": "which cast member went on to study medicine?",
+      "gold": [
+        "Kevin \"Buzz\" Barrette"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        2024
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 0,
+      "latency_ms": 1468.2,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-2409",
+      "kind": "wtq",
+      "question": "how many goals were made by this individual?",
+      "gold": [
+        "2"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        780
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1000.8,
+      "sql": null,
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-4094",
+      "kind": "wtq",
+      "question": "in family guy, what was the name of her role?",
+      "gold": [
+        "Esther"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1127
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1722.6,
+      "sql": "SELECT t0.\"Role\" AS answer FROM read_parquet(table 163: '23') t0 WHERE lower(trim(t0.\"Title\")) = lower(trim('Family Pictures')) AND lower(trim(t0.\"Notes\")) = lower(trim('Recurring Role')) LIMIT 20",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-37",
+      "kind": "wtq",
+      "question": "how many domestic routes out of houston intercontinental have united as a carrier?",
+      "gold": [
+        "10"
+      ],
+      "pred": 0,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        187
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 1753.2,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 187: '47') t0 JOIN read_parquet(table 2197: '965') t1 ON lower(trim(CAST(t0.\"City\" AS VARCHAR))) = lower(trim(CAST(t1.\"City\" AS VARCHAR))) WHERE lower(trim(t0.\"Top Carriers\")) = lower(trim('United')) AND lower(trim(t1.\"City\")) = lower(trim('Houston'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-696",
+      "kind": "wtq",
+      "question": "what year was a baseball book published after, \"the shortstop\" was published?",
+      "gold": [
+        "1911"
+      ],
+      "pred": 1909,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        785
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 4060.5,
+      "sql": "SELECT t0.\"Year\" AS answer FROM read_parquet(table 785: '488') t0 WHERE lower(trim(t0.\"Title\")) = lower(trim('The ShortStop')) AND lower(trim(t0.\"Genre\")) = lower(trim('Baseball')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-3746",
+      "kind": "wtq",
+      "question": "does st helen elementary school have a larger student/teacher ratio than good shepherd early childhood?",
+      "gold": [
+        "no"
+      ],
+      "pred": 16.7,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1193
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 1070.5,
+      "sql": "SELECT t0.\"Student/teacher ratio\" AS answer FROM read_parquet(table 1193: '845') t0 WHERE lower(trim(t0.\"School Name\")) = lower(trim('St Helen Elementary School')) LIMIT 20",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-2278",
+      "kind": "wtq",
+      "question": "what date was the only 0-0 score recorded?",
+      "gold": [
+        "8 August"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        1419
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 4001.8,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-3332",
+      "kind": "wtq",
+      "question": "which runner up had the top score?",
+      "gold": [
+        "Port Douglas Crocs"
+      ],
+      "pred": "East",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1144
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1627.7,
+      "sql": "SELECT t0.\"Region\" AS \"group_0\", sum(t0.\"Seed\") AS answer FROM read_parquet(table 468: '200') t0 WHERE lower(trim(t0.\"Finished\")) = lower(trim('Runner Up')) GROUP BY t0.\"Region\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-681",
+      "kind": "wtq",
+      "question": "how many movies were made between 2009 and 2013?",
+      "gold": [
+        "14"
+      ],
+      "pred": 0,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        758
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1708.1,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 163: '23') t0 JOIN read_parquet(table 116: '15') t1 ON lower(trim(CAST(t0.\"Title\" AS VARCHAR))) = lower(trim(CAST(t1.\"Title\" AS VARCHAR))) WHERE lower(trim(t1.\"Year\")) = lower(trim('2013')) AND t0.\"Year\" = 2009 AND t0.\"Year\" = 2013",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-2080",
+      "kind": "wtq",
+      "question": "what driver is above peter gethin?",
+      "gold": [
+        "Clay Regazzoni"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        2184
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1908.2,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-2582",
+      "kind": "wtq",
+      "question": "who was the only player to to go one above par?",
+      "gold": [
+        "Henry Picard"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        1400
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2441.5,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-1881",
+      "kind": "wtq",
+      "question": "where is the next venue listed after 2013?",
+      "gold": [
+        "Sopot, Poland"
+      ],
+      "pred": "Beijing",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        861
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 862.5,
+      "sql": "SELECT t0.\"1st Venue\" AS answer FROM read_parquet(table 2217: '983') t0 WHERE t0.\"Year\" = 2013 LIMIT 20",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-4201",
+      "kind": "wtq",
+      "question": "what place is listed first in the top of the table?",
+      "gold": [
+        "Backer"
+      ],
+      "pred": "211/2",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2112
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 414.4,
+      "sql": "SELECT t0.\"First TOPS\" AS \"group_0\", sum(t0.\"First TOPS (3)\") AS answer FROM read_parquet(table 1819: '629') t0 GROUP BY t0.\"First TOPS\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-2367",
+      "kind": "wtq",
+      "question": "what are the total wins for kazakhstan and south korea?",
+      "gold": [
+        "1"
+      ],
+      "pred": 19,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1000
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 0,
+      "latency_ms": 2759.7,
+      "sql": "SELECT sum(t0.\"Date\") AS answer FROM read_parquet(table 1000: '68') t0 WHERE lower(trim(t0.\"column_5\")) = lower(trim('South Korea')) AND lower(trim(t0.\"column_3\")) = lower(trim('Kazakhstan'))",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-243",
+      "kind": "wtq",
+      "question": "what was the first team played against in the month of december?",
+      "gold": [
+        "Ontario Fury"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        2095
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2486.2,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-575",
+      "kind": "wtq",
+      "question": "what is the number of the population 2011 for the city of ploiesti?",
+      "gold": [
+        "209,945"
+      ],
+      "pred": 60,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1628
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 2,
+      "latency_ms": 3419.9,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 1181: '834') t0 WHERE lower(trim(t0.\"Type\")) = lower(trim('city'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-884",
+      "kind": "wtq",
+      "question": "which team had more players with suspensions: the pittsburgh penguins or the philadelphia flyers?",
+      "gold": [
+        "Pittsburgh Penguins"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1674
+      ],
+      "stage1_rank": 5,
+      "stage2_rank": null,
+      "latency_ms": 2643.9,
+      "sql": "SELECT t0.\"Player\" AS answer FROM read_parquet(table 873: '566') t0 JOIN read_parquet(table 1170: '824') t1 ON t0.\"Pick #\" = t1.\"Pick #\" WHERE lower(trim(t0.\"NHL team\")) = lower(trim('Philadelphia Flyers')) AND lower(trim(t1.\"NHL team\")) = lower(trim('Pittsburgh Penguins')) LIMIT 20",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3280",
+      "kind": "wtq",
+      "question": "what is the number of ferries originally named toppy?",
+      "gold": [
+        "3"
+      ],
+      "pred": 1,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1437
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 1,
+      "latency_ms": 3456.3,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 1459: '30') t0 WHERE lower(trim(t0.\"Notes\")) = lower(trim('Originally named \u201cWild Aster\u201d'))",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-883",
+      "kind": "wtq",
+      "question": "which material does not have a wavelength above 500nm?",
+      "gold": [
+        "Zinc Oxide"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        210
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 1,
+      "latency_ms": 1616.1,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-2383",
+      "kind": "wtq",
+      "question": "what number did brooks racing have?",
+      "gold": [
+        "77"
+      ],
+      "pred": [
+        6,
+        12
+      ],
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        357
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 0,
+      "latency_ms": 2067.3,
+      "sql": "SELECT t0.\"Rnd\" AS answer FROM read_parquet(table 357: '101') t0 WHERE lower(trim(t0.\"GTO Winning Team GTO Winning Drivers\")) = lower(trim('#77 Brooks Racing')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-3166",
+      "kind": "wtq",
+      "question": "were were the last european championships played?",
+      "gold": [
+        "Helsinki, Finland"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        790
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 1904.0,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-547",
+      "kind": "wtq",
+      "question": "how many entrants in the 1930 rome grand prix had cars constructed by maserati?",
+      "gold": [
+        "6"
+      ],
+      "pred": 2,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2041
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 1,
+      "latency_ms": 2146.8,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 1691: '511') t0 WHERE lower(trim(t0.\"Entrant\")) = lower(trim('Maserati'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-138",
+      "kind": "wtq",
+      "question": "how long did the great pyramid of giza hold the record for tallest freestanding structure?",
+      "gold": [
+        "3881"
+      ],
+      "pred": 407,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        675
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 0,
+      "latency_ms": 1487.3,
+      "sql": "SELECT max(t0.\"188 kg\") AS answer FROM read_parquet(table 1698: '518') t0 WHERE lower(trim(t0.\"World Record\")) = lower(trim('Asian Record'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-4",
+      "kind": "wtq",
+      "question": "what is the number of 1st place finishes across all events?",
+      "gold": [
+        "17"
+      ],
+      "pred": 2,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1428
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2262.4,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 842: '539') t0 WHERE lower(trim(t0.\"Position\")) = lower(trim('1st'))",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-1749",
+      "kind": "wtq",
+      "question": "which contestant did not recieve any votes?",
+      "gold": [
+        "Igor' Livanov"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        2042
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 1,
+      "latency_ms": 1183.8,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-1718",
+      "kind": "wtq",
+      "question": "how long is the roster for the 2010 woodlands wellington fc season?",
+      "gold": [
+        "12"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        1448
+      ],
+      "stage1_rank": 6,
+      "stage2_rank": null,
+      "latency_ms": 1433.9,
+      "sql": null,
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-428",
+      "kind": "wtq",
+      "question": "who was the top scorer in this season?",
+      "gold": [
+        "Spas Delev"
+      ],
+      "pred": "AFC Champions League",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1949
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1234.8,
+      "sql": "SELECT t0.\"Competition\" AS \"group_0\", sum(t0.\"#\") AS answer FROM read_parquet(table 1542: '375') t0 GROUP BY t0.\"Competition\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3850",
+      "kind": "wtq",
+      "question": "who comes after jean-michel bayle?",
+      "gold": [
+        "Juan Borja"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        1463
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1776.5,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-3075",
+      "kind": "wtq",
+      "question": "which had the largest average match attendance?",
+      "gold": [
+        "State of Origin series"
+      ],
+      "pred": "State of Origin series",
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        465
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 3139.8,
+      "sql": "SELECT t0.\"Competition\" AS \"group_0\", sum(t0.\"Average match attendance\") AS answer FROM read_parquet(table 465: '199') t0 GROUP BY t0.\"Competition\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-3255",
+      "kind": "wtq",
+      "question": "how many episodes are in season 1?",
+      "gold": [
+        "13"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2016
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 4397.6,
+      "sql": "SELECT t0.\"Season\" AS answer FROM read_parquet(table 1049: '714') t0 JOIN read_parquet(table 1212: '867') t1 ON t0.\"Episodes\" = t1.\"Episodes\" WHERE lower(trim(t1.\"Rank\")) = lower(trim('#1')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3438",
+      "kind": "wtq",
+      "question": "which mayors had more than 2 consecutive terms?",
+      "gold": [
+        "Mr B.Melman",
+        "Mr P.Venter",
+        "Mrs E.Myer"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: a comparison needs two years or two named things to compare",
+      "degraded": [],
+      "gold_tables": [
+        770
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 3467.3,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-598",
+      "kind": "wtq",
+      "question": "who was the last driver to actually finish this race?",
+      "gold": [
+        "Danica Patrick"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        1762
+      ],
+      "stage1_rank": 5,
+      "stage2_rank": null,
+      "latency_ms": 3609.8,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-1626",
+      "kind": "wtq",
+      "question": "how many total points did the first three finishers win?",
+      "gold": [
+        "430"
+      ],
+      "pred": 5458,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2186
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2403.8,
+      "sql": "SELECT sum(t0.\"Points For\") AS answer FROM read_parquet(table 166: '26') t0",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-2210",
+      "kind": "wtq",
+      "question": "what country it the island of pantelleria in?",
+      "gold": [
+        "Italy"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        405
+      ],
+      "stage1_rank": 2,
+      "stage2_rank": 0,
+      "latency_ms": 1824.6,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-2759",
+      "kind": "wtq",
+      "question": "which stadium had the highest attendance?",
+      "gold": [
+        "Neyland Stadium"
+      ],
+      "pred": "Workers Stadium",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        934
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 5248.4,
+      "sql": "SELECT t0.\"Home stadium\" AS \"group_0\", sum(t0.\"Average attendance\") AS answer FROM read_parquet(table 890: '581') t0 WHERE NOT coalesce(t0.\"is_total\", false) GROUP BY t0.\"Home stadium\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-713",
+      "kind": "wtq",
+      "question": "how many singles from the chart were played overall?",
+      "gold": [
+        "6"
+      ],
+      "pred": 8,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        171
+      ],
+      "stage1_rank": 3,
+      "stage2_rank": null,
+      "latency_ms": 3063.5,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 1531: '365') t0",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-2549",
+      "kind": "wtq",
+      "question": "what is china's total amount of losses?",
+      "gold": [
+        "3 losses"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        1375
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": null,
+      "latency_ms": 5654.2,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-2724",
+      "kind": "wtq",
+      "question": "how many hospitals have at least 10 operating rooms?",
+      "gold": [
+        "45"
+      ],
+      "pred": 10,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        597
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 5193.6,
+      "sql": "SELECT min(t0.\"Operating rooms\") AS answer FROM read_parquet(table 597: '319') t0 WHERE t0.\"Operating rooms\" >= 10",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-124",
+      "kind": "wtq",
+      "question": "how many seasons were played ?",
+      "gold": [
+        "10"
+      ],
+      "pred": 7,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        939
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1952.2,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 1049: '714') t0",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3359",
+      "kind": "wtq",
+      "question": "which model was produced the least?",
+      "gold": [
+        "750i-iL"
+      ],
+      "pred": "730iL",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        538
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 1,
+      "latency_ms": 5466.2,
+      "sql": "SELECT t0.\"Model\" AS \"group_0\", sum(t0.\"Produced\") AS answer FROM read_parquet(table 538: '264') t0 GROUP BY t0.\"Model\" ORDER BY answer ASC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-966",
+      "kind": "wtq",
+      "question": "was the score at kentucky higher than florida?",
+      "gold": [
+        "No"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1582
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 6051.3,
+      "sql": "SELECT t0.\"Score\" AS answer FROM read_parquet(table 468: '200') t0 JOIN read_parquet(table 1001: '680') t1 ON lower(trim(CAST(t0.\"Team\" AS VARCHAR))) = lower(trim(CAST(t1.\"Loser\" AS VARCHAR))) WHERE lower(trim(t0.\"Team\")) = lower(trim('Kentucky')) AND lower(trim(t1.\"Loser\")) = lower(trim('Florida')) LIMIT 20",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-1102",
+      "kind": "wtq",
+      "question": "who is taller, isabelle raisa or nadine trinker?",
+      "gold": [
+        "Nadine Trinker"
+      ],
+      "pred": 21,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1279
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 6213.4,
+      "sql": "SELECT t0.\"Age\" AS answer FROM read_parquet(table 1279: '138') t0 WHERE lower(trim(t0.\"Contestant\")) = lower(trim('Nadine Trinker')) LIMIT 20",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-2018",
+      "kind": "wtq",
+      "question": "have any of the same designers won in two or more consecutive years?",
+      "gold": [
+        "no"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        473
+      ],
+      "stage1_rank": 3,
+      "stage2_rank": 3,
+      "latency_ms": 8738.9,
+      "sql": "SELECT t0.\"Year\" AS answer FROM read_parquet(table 2164: '935') t0 JOIN read_parquet(table 968: '650') t1 ON lower(trim(CAST(t0.\"Name\" AS VARCHAR))) = lower(trim(CAST(t1.\"Name\" AS VARCHAR))) WHERE lower(trim(t1.\"Outcome\")) = lower(trim('Won')) LIMIT 20",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-827",
+      "kind": "wtq",
+      "question": "who was the only contestant voted out on day 25?",
+      "gold": [
+        "Aleksandar Bo\u0161kovi\u0107"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        2234
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 2953.2,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-89",
+      "kind": "wtq",
+      "question": "how many gold medals did australia and switzerland total?",
+      "gold": [
+        "2"
+      ],
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        633
+      ],
+      "stage1_rank": 2,
+      "stage2_rank": 2,
+      "latency_ms": 5078.5,
+      "sql": "SELECT sum(t0.\"Gold\") AS answer FROM read_parquet(table 1688: '509') t0 JOIN read_parquet(table 1565: '397') t1 ON lower(trim(CAST(t0.\"Rank\" AS VARCHAR))) = lower(trim(CAST(t1.\"Rank\" AS VARCHAR))) WHERE lower(trim(t0.\"Nation\")) = lower(trim('Australia')) AND lower(trim(t1.\"Rank\")) = lower(trim('Gold'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-490",
+      "kind": "wtq",
+      "question": "how many counties had at least 200 votes for wyckoff?",
+      "gold": [
+        "36"
+      ],
+      "pred": 61,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        822
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 1,
+      "latency_ms": 5519.7,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 1794: '606') t0 WHERE t0.\"Votes\" >= 200",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-3808",
+      "kind": "wtq",
+      "question": "how many consecutive german cups did the team win?",
+      "gold": [
+        "3"
+      ],
+      "pred": 8,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1061
+      ],
+      "stage1_rank": 6,
+      "stage2_rank": null,
+      "latency_ms": 7883.6,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 2053: '837') t0",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3988",
+      "kind": "wtq",
+      "question": "how many total teams participated in the 2010 formula bmw europe season?",
+      "gold": [
+        "6"
+      ],
+      "pred": 0,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1465
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 3673.8,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 1440: '283') t0 WHERE lower(trim(t0.\"Season\")) = lower(trim('2010')) AND lower(trim(t0.\"Series\")) = lower(trim('Formula One')) AND lower(trim(t0.\"Season\")) = lower(trim('2010'))",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-1455",
+      "kind": "wtq",
+      "question": "how many years in a row did tier 4 get between first and tenth place?",
+      "gold": [
+        "3"
+      ],
+      "pred": 1,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        858
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 5944.2,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 574: '298') t0 WHERE lower(trim(t0.\"Rank\")) = lower(trim('4.'))",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-1543",
+      "kind": "wtq",
+      "question": "what was the first year the vmax reached 100 km/h?",
+      "gold": [
+        "1919-1921"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        746
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 10003.6,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-3665",
+      "kind": "wtq",
+      "question": "what is the longest publication?",
+      "gold": [
+        "The Far Reaching Effects of Broadband"
+      ],
+      "pred": 165,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        486
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 6703.5,
+      "sql": "SELECT max(t0.\"Rank\") AS answer FROM read_parquet(table 1167: '821') t0",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-4168",
+      "kind": "wtq",
+      "question": "what tournament comes before chile f3?",
+      "gold": [
+        "Chile F2"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        1620
+      ],
+      "stage1_rank": 2,
+      "stage2_rank": 1,
+      "latency_ms": 5035.6,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-1562",
+      "kind": "wtq",
+      "question": "what is the time difference between justin wilson and dan clarke?",
+      "gold": [
+        "+38.903"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: a comparison needs two years or two named things to compare",
+      "degraded": [],
+      "gold_tables": [
+        1668
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 6481.3,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-1072",
+      "kind": "wtq",
+      "question": "the first episode of the season was written by whom?",
+      "gold": [
+        "Robert Culp"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        593
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 2819.0,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-3434",
+      "kind": "wtq",
+      "question": "which car utilizes the most amount of miles per gallon?",
+      "gold": [
+        "Volkswagen Polo 1.4 TDI BLUEMOTION"
+      ],
+      "pred": "'97-'01 W11 Avenir GT4",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        2029
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 5187.1,
+      "sql": "SELECT t0.\"Car\" AS \"group_0\", sum(t0.\"Stock boost\") AS answer FROM read_parquet(table 827: '525') t0 GROUP BY t0.\"Car\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3143",
+      "kind": "wtq",
+      "question": "does route 101 operate longer than route 25?",
+      "gold": [
+        "no"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        1917
+      ],
+      "stage1_rank": 3,
+      "stage2_rank": 0,
+      "latency_ms": 4668.6,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-954",
+      "kind": "wtq",
+      "question": "in how many disciplines does tina weirather compete?",
+      "gold": [
+        "3"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        2148
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 3023.4,
+      "sql": null,
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-3234",
+      "kind": "wtq",
+      "question": "what year had the highest earnings?",
+      "gold": [
+        "2003"
+      ],
+      "pred": "Dave Marsh",
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        198
+      ],
+      "stage1_rank": 5,
+      "stage2_rank": null,
+      "latency_ms": 3549.1,
+      "sql": "SELECT t0.\"Publisher\" AS \"group_0\", sum(t0.\"Rank\") AS answer FROM read_parquet(table 315: '43') t0 GROUP BY t0.\"Publisher\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3446",
+      "kind": "wtq",
+      "question": "what was the only season that he had a perfect conference record?",
+      "gold": [
+        "1914-15"
+      ],
+      "pred": 6,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1832
+      ],
+      "stage1_rank": 3,
+      "stage2_rank": null,
+      "latency_ms": 4074.3,
+      "sql": "SELECT max(t0.\"Conference Wins\") AS answer FROM read_parquet(table 2011: '8') t0 WHERE NOT coalesce(t0.\"is_total\", false)",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-1743",
+      "kind": "wtq",
+      "question": "what is the number of opponents?",
+      "gold": [
+        "14"
+      ],
+      "pred": 16,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1852
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 5945.9,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 376: '118') t0",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    },
+    {
+      "id": "nu-3",
+      "kind": "wtq",
+      "question": "alfie's birthday party aired on january 19. what was the airdate of the next episode?",
+      "gold": [
+        "January 26, 1995"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        2016
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 2924.0,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-2491",
+      "kind": "wtq",
+      "question": "who was the opponent after mikael pernfors?",
+      "gold": [
+        "Ivan Lendl"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        1965
+      ],
+      "stage1_rank": 7,
+      "stage2_rank": 0,
+      "latency_ms": 4178.6,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "nu-160",
+      "kind": "wtq",
+      "question": "how many races took place after august?",
+      "gold": [
+        "6"
+      ],
+      "pred": 0,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        446
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 5228.7,
+      "sql": "SELECT count(*) AS answer FROM read_parquet(table 446: '181') t0 WHERE lower(trim(t0.\"Rnd\")) = lower(trim('August 26')) AND lower(trim(t0.\"Circuit\")) = lower(trim('Exhibition Place'))",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-1726",
+      "kind": "wtq",
+      "question": "what is his first film listed?",
+      "gold": [
+        "Ni\u00f1as mal (telenovela)"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: nothing in the question picks out a row",
+      "degraded": [],
+      "gold_tables": [
+        500
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 3105.8,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-1534",
+      "kind": "wtq",
+      "question": "does stade gilbert brutus stadium have a capacity of at least 10000?",
+      "gold": [
+        "yes"
+      ],
+      "pred": 14000,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        1613
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 0,
+      "latency_ms": 2878.6,
+      "sql": "SELECT min(t0.\"Capacity\") AS answer FROM read_parquet(table 1613: '440') t0 WHERE lower(trim(t0.\"Stadium\")) = lower(trim('Stade Gilbert Brutus')) AND t0.\"Capacity\" >= 10000",
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "nu-3229",
+      "kind": "wtq",
+      "question": "which team did not have less than 4 drivers?",
+      "gold": [
+        "DAMS"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        1465
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 4588.2,
+      "sql": null,
+      "numeric": false,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-821",
+      "kind": "wtq",
+      "question": "how many more tracks were in 2010 compared to 2012?",
+      "gold": [
+        "5"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: a comparison needs two years or two named things to compare",
+      "degraded": [],
+      "gold_tables": [
+        2031
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1930.2,
+      "sql": null,
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-344",
+      "kind": "wtq",
+      "question": "what was the total number of awards this film won?",
+      "gold": [
+        "4"
+      ],
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: no column of the matched table fits what is being asked for",
+      "degraded": [],
+      "gold_tables": [
+        690
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 1478.8,
+      "sql": null,
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": false
+    },
+    {
+      "id": "nu-1198",
+      "kind": "wtq",
+      "question": "what is the total number of races olga tereshkova has won.",
+      "gold": [
+        "2"
+      ],
+      "pred": 300,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        967
+      ],
+      "stage1_rank": null,
+      "stage2_rank": null,
+      "latency_ms": 3382.8,
+      "sql": "SELECT sum(t0.\"Race\") AS answer FROM read_parquet(table 1278: '137') t0",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": false,
+      "s2_at1": false,
+      "s2_at3": false,
+      "answered": true
+    }
+  ]
+}

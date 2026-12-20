@@ -1,0 +1,31 @@
+-- Serves: drift_check_by_model (model_id, checked_at DESC, id DESC): a model's drift checks, newest first
+-- Data: source 'craigslist', 360,863 listings
+
+SELECT * FROM drift_check WHERE model_id = (SELECT id FROM model_version ORDER BY started_at DESC LIMIT 1) ORDER BY checked_at DESC, id DESC LIMIT 21;
+
+Limit  (cost=21.77..21.77 rows=2 width=133) (actual time=0.066..0.067 rows=0.00 loops=1)
+  Buffers: shared hit=6
+  InitPlan 1
+    ->  Limit  (cost=12.25..12.25 rows=1 width=24) (actual time=0.026..0.027 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Sort  (cost=12.25..12.62 rows=150 width=24) (actual time=0.026..0.026 rows=1.00 loops=1)
+                Sort Key: model_version.started_at DESC
+                Sort Method: top-N heapsort  Memory: 25kB
+                Buffers: shared hit=1
+                ->  Seq Scan on model_version  (cost=0.00..11.50 rows=150 width=24) (actual time=0.018..0.020 rows=3.00 loops=1)
+                      Buffers: shared hit=1
+  ->  Sort  (cost=9.51..9.52 rows=2 width=133) (actual time=0.065..0.065 rows=0.00 loops=1)
+        Sort Key: drift_check.checked_at DESC, drift_check.id DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=6
+        ->  Bitmap Heap Scan on drift_check  (cost=4.16..9.50 rows=2 width=133) (actual time=0.041..0.041 rows=0.00 loops=1)
+              Recheck Cond: (model_id = (InitPlan 1).col1)
+              Buffers: shared hit=3
+              ->  Bitmap Index Scan on drift_check_by_model  (cost=0.00..4.16 rows=2 width=0) (actual time=0.031..0.031 rows=0.00 loops=1)
+                    Index Cond: (model_id = (InitPlan 1).col1)
+                    Index Searches: 1
+                    Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=70 read=3
+Planning Time: 2.899 ms
+Execution Time: 0.100 ms

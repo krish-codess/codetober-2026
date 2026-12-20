@@ -1,0 +1,55 @@
+-- Serves: listing PK + listing_features PK, hash join: every vehicle once at its first listing (the training read)
+-- Data: source 'craigslist', 360,863 listings
+
+
+SELECT * FROM (
+    SELECT l.listing_id, l.posted_at, l.price, l.year, l.make, l.odometer, l.fuel, l.title_status, l.transmission,
+           l.drive, l.size, l.body_type, l.paint_color, l.state, l.lat, l.lon, l.vehicle_key, l.condition,
+           f.model_base, f.trim, f.age_years, f.miles_per_year, f.condition_rank, f.cylinders, f.spec_displacement_l,
+           f.spec_combined_mpg, f.spec_class, f.powertrain,
+           row_number() OVER (PARTITION BY l.vehicle_key ORDER BY l.posted_at, l.listing_id) AS nth
+    FROM listing l JOIN listing_features f USING (source_id, listing_id)
+    WHERE l.source_id = %(source)s AND l.posted_at < 'infinity'
+) v WHERE nth = 1 ORDER BY posted_at, listing_id
+;
+
+Sort  (cost=98354.80..98359.31 rows=1804 width=195) (actual time=2969.755..3042.966 rows=210750.00 loops=1)
+  Sort Key: v.posted_at, v.listing_id
+  Sort Method: external merge  Disk: 43384kB
+  Buffers: shared hit=6862 read=17041, temp read=5423 written=5424
+  ->  Subquery Scan on v  (cost=44514.28..98257.23 rows=1804 width=195) (actual time=1690.118..2556.682 rows=210750.00 loops=1)
+        Filter: (v.nth = 1)
+        Buffers: shared hit=6862 read=17041
+        ->  WindowAgg  (cost=44514.28..93747.56 rows=360773 width=195) (actual time=1690.117..2519.557 rows=210750.00 loops=1)
+              Window: w1 AS (PARTITION BY l.vehicle_key ORDER BY l.posted_at, l.listing_id ROWS UNBOUNDED PRECEDING)
+              Run Condition: (row_number() OVER w1 <= 1)
+              Storage: Memory  Maximum Storage: 17kB
+              Buffers: shared hit=6862 read=17041
+              ->  Gather Merge  (cost=44514.14..86532.10 rows=360773 width=187) (actual time=1690.068..2179.855 rows=360863.00 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=6862 read=17041
+                    ->  Sort  (cost=43514.12..43889.92 rows=150322 width=187) (actual time=1580.707..1612.217 rows=120287.67 loops=3)
+                          Sort Key: l.vehicle_key, l.posted_at, l.listing_id
+                          Sort Method: quicksort  Memory: 29079kB
+                          Buffers: shared hit=6862 read=17041
+                          Worker 0:  Sort Method: quicksort  Memory: 27773kB
+                          Worker 1:  Sort Method: quicksort  Memory: 26318kB
+                          ->  Parallel Hash Join  (cost=17663.13..30588.16 rows=150322 width=187) (actual time=201.356..383.617 rows=120287.67 loops=3)
+                                Hash Cond: (f.listing_id = l.listing_id)
+                                Buffers: shared hit=6830 read=17041
+                                ->  Parallel Seq Scan on listing_features f  (cost=0.00..12530.39 rows=150338 width=78) (actual time=45.508..85.368 rows=120287.67 loops=3)
+                                      Filter: (source_id = '2'::smallint)
+                                      Rows Removed by Filter: 9081
+                                      Buffers: shared hit=4068 read=6441
+                                ->  Parallel Hash  (cost=15787.67..15787.67 rows=150037 width=128) (actual time=155.189..155.190 rows=120287.67 loops=3)
+                                      Buckets: 524288  Batches: 1  Memory Usage: 64448kB
+                                      Buffers: shared hit=2762 read=10600
+                                      ->  Parallel Seq Scan on listing l  (cost=0.00..15787.67 rows=150037 width=128) (actual time=0.809..68.665 rows=120287.67 loops=3)
+                                            Filter: ((posted_at < 'infinity'::timestamp with time zone) AND (source_id = '2'::smallint))
+                                            Rows Removed by Filter: 9081
+                                            Buffers: shared hit=2762 read=10600
+Planning:
+  Buffers: shared hit=63 read=4
+Planning Time: 1.079 ms
+Execution Time: 3078.289 ms

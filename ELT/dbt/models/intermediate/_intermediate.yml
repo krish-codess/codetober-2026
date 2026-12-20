@@ -1,0 +1,194 @@
+version: 2
+
+models:
+  - name: int_capture_items
+    description: >
+      One row per distinct item in each capture, with duplicated lines collapsed, a stable
+      item key, and a verdict on the capture (applied, partial or superseded). Incremental:
+      restaurants with newly loaded lines are recomputed in full.
+    columns:
+      - name: item_key_id
+        description: md5 of restaurant_key and item_key. Identifies "this name on this menu".
+        data_tests: [not_null]
+      - name: restaurant_key
+        description: The restaurant.
+        data_tests: [not_null]
+      - name: captured_at
+        description: When the menu was observed (UTC).
+        data_tests: [not_null]
+      - name: captured_month
+        description: First day of the UTC month of captured_at; the snapshot partition.
+      - name: item_key
+        description: Normalised name, prefixed by the section when the name occurs in several sections, plus ' | size' when there is a size.
+        data_tests: [not_null]
+      - name: capture_item_count
+        description: Distinct items in this capture (count).
+      - name: capture_status
+        description: >
+          applied (feeds the history), partial (under half the previous capture's items, so
+          treated as a page that failed to load), or superseded (an earlier capture in a month
+          that has a later one).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["applied", "partial", "superseded"]}
+      - name: price_cents
+        description: Price in US cents.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 1, max_value: 50000}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [restaurant_key, captured_at, item_key]}
+
+  - name: int_captures
+    description: One row per capture of a restaurant's menu, with its status and whether it arrived late.
+    columns:
+      - name: restaurant_key
+        description: The restaurant.
+        data_tests: [not_null]
+      - name: captured_at
+        description: When the menu was observed (UTC).
+      - name: captured_month
+        description: First day of the UTC month of captured_at.
+      - name: capture_status
+        description: applied, partial or superseded.
+      - name: item_count
+        description: Distinct items in the capture (count).
+      - name: loaded_at
+        description: When the capture's last line was loaded (UTC).
+      - name: is_late
+        description: True when the capture was loaded after its month had been applied to the snapshot.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [restaurant_key, captured_at]}
+
+  - name: int_menu_items__as_of_cursor
+    description: >
+      Every restaurant captured in the month in ops.snapshot_cursor, with all items it has ever
+      listed: the source `dbt snapshot` compares against snap_menu_items.
+    columns:
+      - name: item_key_id
+        description: Identifies "this name on this menu"; the snapshot's unique key.
+        data_tests: [unique, not_null]
+      - name: is_listed
+        description: False for an item seen before but missing from this capture.
+      - name: captured_at
+        description: Capture time; becomes the version's effective timestamp.
+
+  - name: int_item_key_links
+    description: >
+      Candidate renames: pairs of item keys, one that disappeared and one that appeared in the
+      same capture, that are each other's best match. is_accepted says which are treated as
+      renames; the scores say why.
+    columns:
+      - name: from_key_id
+        description: The key that disappeared.
+        data_tests: [unique, not_null]
+      - name: to_key_id
+        description: The key that appeared in the same capture.
+        data_tests: [unique, not_null]
+      - name: renamed_at
+        description: The capture in which the rename was observed (UTC).
+      - name: name_similarity
+        description: Trigram similarity of the two item keys, 0 to 1.
+      - name: description_similarity
+        description: Trigram similarity of the two descriptions, 0 to 1. Null when either is missing.
+      - name: price_closeness
+        description: 1 at the same price falling to 0 at 30% apart.
+      - name: match_score
+        description: Weighted score, 0 to 1.
+      - name: is_accepted
+        description: True when match_score is at least the rename_match_threshold var; only these links join histories.
+        data_tests: [not_null]
+
+  - name: int_item_identity
+    description: Maps every item key to the stable item_id it belongs to.
+    columns:
+      - name: item_key_id
+        description: The key.
+        data_tests: [unique, not_null]
+      - name: item_id
+        description: The item; equals the item_key_id of the first key in the rename chain.
+        data_tests: [not_null]
+      - name: rename_count
+        description: How many renames separate this key from the first (count).
+
+  - name: int_item_versions
+    description: Type 2 versions per item (not per key), contiguous across renames, with parsed portions.
+    columns:
+      - name: item_version_id
+        description: dbt_scd_id of the snapshot row.
+        data_tests: [unique, not_null]
+      - name: item_id
+        description: The item.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('int_item_identity')", field: item_id}
+      - name: valid_from
+        description: Effective timestamp, inclusive (UTC).
+        data_tests: [not_null]
+      - name: valid_to
+        description: Expiry timestamp, exclusive (UTC). Null for the current version.
+      - name: portion_qty
+        description: Parsed portion in portion_unit.
+      - name: portion_unit
+        description: oz, pieces, inch or kcal.
+      - name: is_price_outlier
+        description: Price more than price_outlier_factor away from the item's median.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [item_id, valid_from]}
+
+  - name: int_item_month_prices
+    description: >
+      One row per item and month with the price in effect at month end. Incremental with a
+      lookback window; see the model SQL for the late-arriving data strategy.
+    columns:
+      - name: item_id
+        description: The item.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('int_item_identity')", field: item_id}
+      - name: price_month
+        description: First day of the month.
+        data_tests: [not_null]
+      - name: price_cents
+        description: Price in effect at the end of the month, US cents.
+        data_tests: [not_null]
+      - name: portion_qty
+        description: Stated portion in effect at the end of the month.
+      - name: portion_unit
+        description: Unit of portion_qty.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [item_id, price_month]}
+
+snapshots:
+  - name: snap_menu_items
+    description: >
+      Type 2 history of every menu item key. dbt_valid_from and dbt_valid_to are the effective
+      and expiry timestamps of each version, taken from the capture that showed the change.
+    columns:
+      - name: item_key_id
+        description: Identifies "this name on this menu".
+        data_tests: [not_null]
+      - name: dbt_scd_id
+        description: Identifier of the version.
+        data_tests: [unique, not_null]
+      - name: dbt_valid_from
+        description: Effective timestamp, inclusive (UTC), taken from the capture that first showed this version.
+        data_tests: [not_null]
+      - name: dbt_valid_to
+        description: Expiry timestamp, exclusive (UTC), taken from the capture that showed the next version. Null while current.
+      - name: is_listed
+        description: False for a version that records the item being off the menu.
+      - name: price_cents
+        description: Price in US cents; on an unlisted version, the last price before it left.
+      - name: description_norm
+        description: Normalised description the change check runs on.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [item_key_id, dbt_valid_from]}

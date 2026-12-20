@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tant"
+version = "0.1.0"
+description = "Tables are not text: structure-preserving table extraction, two-stage table/row retrieval, and answers computed in DuckDB"
+requires-python = ">=3.11"
+# Pinned exactly: the committed measurements and the evaluation gate are only reproducible against these.
+dependencies = [
+  "fastapi==0.156.4",
+  "uvicorn==0.54.0",
+  "python-multipart==0.0.32",
+  "pydantic==2.14.1",
+  "psycopg[binary,pool]==3.3.6",
+  "alembic==1.20.0",
+  "duckdb==1.5.6",
+  "pyarrow==26.0.0",
+  "openpyxl==3.1.5",
+  "numpy==2.4.6",
+  "fastembed==0.9.0",
+  "anthropic==1.17.0",
+  "prometheus-client==0.26.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1", "hypothesis==6.170.5", "httpx==0.28.1", "ruff==0.17.1", "mypy==2.4.0"]
+
+[project.scripts]
+tant = "tant.cli:main"
+
+[tool.setuptools]
+packages = ["tant"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S608"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query", "fastapi.File"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501", "S608"]
+"migrations/*" = ["E501"]
+"scripts/*" = ["E501", "S608"]
+# SQL text is assembled only from catalog-validated identifiers (quoted) and fixed keywords; every value is bound.
+"tant/plan.py" = ["S608", "E501"]
+# Long SQL statements and user-facing messages read better on one line.
+"tant/ingest.py" = ["E501"]
+"tant/synth.py" = ["E501"]
+"tant/rules.py" = ["E501"]
+"tant/api.py" = ["E501"]
+"tant/evaluate.py" = ["E501"]
+"tant/answer.py" = ["E501"]
+"tant/claude_planner.py" = ["E501"]
+
+[tool.mypy]
+files = ["tant"]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+disallow_untyped_calls = false
+warn_return_any = false
+disallow_any_generics = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["integration: needs a real PostgreSQL with pgvector (TANT_TEST_ADMIN_URL)"]
+filterwarnings = ["ignore::DeprecationWarning"]

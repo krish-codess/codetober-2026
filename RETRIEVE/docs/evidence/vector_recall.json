@@ -1,0 +1,62 @@
+{
+  "k": 10,
+  "queries": 123,
+  "extracted_table": {
+    "rows": 2216,
+    "exact_ms_p50": 8.24,
+    "ef_search=10": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 8.38
+    },
+    "ef_search=20": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 8.18
+    },
+    "ef_search=40": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 8.32
+    },
+    "ef_search=100": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 9.29
+    },
+    "ef_search=200": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 10.11
+    }
+  },
+  "text_chunk": {
+    "rows": 10284,
+    "exact_ms_p50": 17.74,
+    "ef_search=10": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 23.93
+    },
+    "ef_search=20": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 25.97
+    },
+    "ef_search=40": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 24.77
+    },
+    "ef_search=100": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 23.06
+    },
+    "ef_search=200": {
+      "recall_at_10": 1.0,
+      "min_recall": 1.0,
+      "ms_p50": 15.79
+    }
+  }
+}

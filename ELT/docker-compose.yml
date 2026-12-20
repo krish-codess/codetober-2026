@@ -1,0 +1,104 @@
+# One command: `docker compose up --build`.
+#
+#   db        PostgreSQL
+#   pipeline  one-shot: migrate, seed (committed real captures + generated restaurants + CPI),
+#             load, replay the snapshot, build and test with dbt, publish, generate dbt docs
+#   report    one-shot: extract the marts as mim_reporter and build the static site
+#   site      nginx serving the report on http://localhost:8080  (dbt docs under /lineage/)
+#   dagster   the orchestration UI on http://localhost:3000
+#
+# The first start replays every month of history through `dbt snapshot`, which takes several
+# minutes; `docker compose logs -f pipeline` shows the months going by.
+
+x-warehouse: &warehouse
+  MIM_ADMIN_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/menu
+  MIM_LOADER_URL: postgresql://mim_loader:${MIM_LOADER_PASSWORD}@db:5432/menu
+  MIM_TRANSFORMER_URL: postgresql://mim_transformer:${MIM_TRANSFORMER_PASSWORD}@db:5432/menu
+  MIM_REPORTER_URL: postgresql://mim_reporter:${MIM_REPORTER_PASSWORD}@db:5432/menu
+  MIM_INDEX_BASE_MONTH: ${MIM_INDEX_BASE_MONTH:-2016-01-01}
+  MIM_LOG_LEVEL: ${MIM_LOG_LEVEL:-INFO}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: menu
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d menu"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  pipeline:
+    build: .
+    environment: *warehouse
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - data:/data
+      - site:/site
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        mim db migrate
+        mim db set-passwords
+        mkdir -p /data/landing && cp -rn /seed/landing/. /data/landing/
+        mim generate --per-city ${MIM_SEED_PER_CITY:-10}
+        mim collect cpi || echo "FRED unreachable: continuing with the committed CPI files"
+        mim load
+        mim run
+        mim health
+        mim dbt docs generate --static
+        mkdir -p /site/lineage && cp dbt/target/static_index.html /site/lineage/index.html
+
+  report:
+    build:
+      context: report
+      target: builder
+    environment:
+      EVIDENCE_SOURCE__warehouse__host: db
+      EVIDENCE_SOURCE__warehouse__port: "5432"
+      EVIDENCE_SOURCE__warehouse__database: menu
+      EVIDENCE_SOURCE__warehouse__user: mim_reporter
+      EVIDENCE_SOURCE__warehouse__password: ${MIM_REPORTER_PASSWORD}
+      TZ: UTC  # DATE columns are read at local midnight
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+    volumes:
+      - site:/site
+
+  site:
+    build:
+      context: report
+      target: site
+    depends_on:
+      report:
+        condition: service_completed_successfully
+    volumes:
+      - site:/usr/share/nginx/html:ro
+    ports:
+      - "${SITE_PORT:-8080}:8080"
+
+  dagster:
+    build: .
+    environment: *warehouse
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+    volumes:
+      - data:/data
+      - dagster:/dagster
+    entrypoint: ["dagster", "dev", "-h", "0.0.0.0", "-p", "3000", "-m", "mim.orchestration"]
+    ports:
+      - "${DAGSTER_PORT:-3000}:3000"
+
+volumes:
+  pgdata:
+  data:
+  site:
+  dagster:

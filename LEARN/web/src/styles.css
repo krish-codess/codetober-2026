@@ -1,0 +1,274 @@
+/* Palette shared with the other Codetober dashboards; dark mode has its own steps (contrast checked in both,
+   see DECISIONS.md). Meaning is never carried by colour alone: every up/down/verdict also has a symbol and text. */
+:root {
+  --page: #f9f9f7;
+  --surface: #ffffff;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --line: #e1e0d9;
+  --up: #1a7f5a;
+  --down: #b3361f;
+  --total: #2a78d6;
+  --warn-bg: #fdf3d7;
+  --ok-bg: #e6f4ec;
+  --bad-bg: #fbe6e2;
+  --error-ink: #a12626;
+  --focus: #184f95;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --line: #34342f;
+    --up: #3fbf8a;
+    --down: #f0805f;
+    --total: #5d9ee8;
+    --warn-bg: #3a2f10;
+    --ok-bg: #12301f;
+    --bad-bg: #3d1712;
+    --error-ink: #f08a8a;
+    --focus: #86b6ef;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+#root {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 1rem 4rem;
+}
+h1 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+h3 {
+  font-size: 1.05rem;
+  margin: 1.5rem 0 0.25rem;
+}
+h2:focus {
+  outline: none;
+}
+h2:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.tabs button[aria-current="page"] {
+  background: var(--ink);
+  color: var(--page);
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  min-height: 44px; /* touch target */
+}
+button {
+  border: 1px solid var(--ink-2);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+button[type="submit"] {
+  background: var(--total);
+  border-color: var(--total);
+  color: #fff;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+button.link {
+  border: none;
+  background: none;
+  text-decoration: underline;
+  padding: 0 0.25rem;
+  min-height: auto;
+}
+input,
+select {
+  border: 1px solid var(--ink-2);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 0.35rem 0.5rem;
+  width: 100%;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+.car-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+.field label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.more {
+  grid-column: 1 / -1;
+}
+.more summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+}
+.hint,
+small,
+caption {
+  color: var(--ink-2);
+}
+.range {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.result h2 {
+  font-size: 1.6rem;
+}
+.state {
+  padding: 0.75rem 0;
+}
+.state progress {
+  vertical-align: middle;
+  margin-right: 0.5rem;
+}
+.state.error,
+.error-text {
+  color: var(--error-ink);
+}
+.banner {
+  background: var(--warn-bg);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+}
+.verdict {
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  margin: 0.75rem 0;
+}
+.verdict ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+.verdict.ok {
+  background: var(--ok-bg);
+}
+.verdict.warn {
+  background: var(--warn-bg);
+}
+.verdict.bad {
+  background: var(--bad-bg);
+}
+.effect {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.waterfall-wrap {
+  overflow-x: auto;
+}
+.waterfall {
+  width: 100%;
+  min-width: 34rem;
+  height: auto;
+  font-size: 13px;
+}
+.waterfall .axis-label,
+.waterfall .value-label {
+  fill: var(--ink);
+}
+.waterfall .total rect {
+  fill: var(--total);
+}
+.waterfall .up rect {
+  fill: var(--up);
+}
+.waterfall .down rect {
+  fill: var(--down);
+}
+.waterfall .connector {
+  stroke: var(--ink-2);
+  stroke-dasharray: 2 2;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75rem 0;
+  display: block;
+  overflow-x: auto;
+}
+caption {
+  text-align: left;
+  font-size: 0.9rem;
+  padding-bottom: 0.25rem;
+}
+th,
+td {
+  text-align: right;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+thead th {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+.signin {
+  max-width: 24rem;
+  margin: 15vh auto 0;
+}
+.signin form {
+  display: grid;
+  gap: 0.5rem;
+}
+@media (max-width: 40rem) {
+  .result h2 {
+    font-size: 1.3rem;
+  }
+  .card {
+    padding: 0.75rem;
+  }
+}

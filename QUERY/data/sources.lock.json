@@ -1,0 +1,44 @@
+{
+  "chinook": {
+    "sha256": "bdf635be69850bd3be09c9a2dbeef7ddfb80036bd3ef3381383cd03b61e4a61a",
+    "bytes": 1067008,
+    "fetchedAt": "2026-10-21T07:48:42.038Z",
+    "url": "https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_Sqlite.sqlite"
+  },
+  "taxi-2024-01": {
+    "sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+    "bytes": 1362284,
+    "fetchedAt": "2026-10-21T07:48:47.592Z",
+    "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2024-01.parquet"
+  },
+  "taxi-2024-02": {
+    "sha256": "cb7eb405ee7e795c9fd6b8ad1b291f46f4e0a1cd60a57067b0aaca2420e8bc5d",
+    "bytes": 1283805,
+    "fetchedAt": "2026-10-21T07:48:48.022Z",
+    "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2024-02.parquet"
+  },
+  "taxi-zones": {
+    "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed",
+    "bytes": 12331,
+    "fetchedAt": "2026-10-21T07:48:48.121Z",
+    "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
+  },
+  "imdb-basics": {
+    "sha256": "ad4dae609670d9055d7c57197c8e2ee15f891bf542712b20a88b447d9a08a8e1",
+    "bytes": 228909263,
+    "fetchedAt": "2026-10-21T08:25:33.649Z",
+    "url": "https://datasets.imdbws.com/title.basics.tsv.gz"
+  },
+  "imdb-ratings": {
+    "sha256": "2436b72a522da86cca55c605d60cd33af8a2829e22029c83cd2f602bcef0b310",
+    "bytes": 8706741,
+    "fetchedAt": "2026-10-21T08:25:38.147Z",
+    "url": "https://datasets.imdbws.com/title.ratings.tsv.gz"
+  },
+  "imdb-episodes": {
+    "sha256": "8b103f8b98b0ef46824cc15520941ef6844d498efde0bb65b2607ed119a7fd32",
+    "bytes": 55103423,
+    "fetchedAt": "2026-10-21T08:25:54.708Z",
+    "url": "https://datasets.imdbws.com/title.episode.tsv.gz"
+  }
+}

@@ -1,0 +1,735 @@
+{
+  "n": 22,
+  "table_retrieval": {
+    "stage1_p_at_1": {
+      "value": 0.9091,
+      "ci95": [
+        0.7727,
+        1.0
+      ],
+      "n": 22
+    },
+    "stage1_recall_at_3": {
+      "value": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 22
+    },
+    "two_stage_p_at_1": {
+      "value": 0.8182,
+      "ci95": [
+        0.6364,
+        0.9545
+      ],
+      "n": 22
+    },
+    "two_stage_recall_at_3": {
+      "value": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "n": 22
+    }
+  },
+  "table_pipeline": {
+    "accuracy": {
+      "value": 0.6818,
+      "ci95": [
+        0.5,
+        0.8636
+      ],
+      "n": 22
+    },
+    "numeric_accuracy": {
+      "value": 0.6667,
+      "ci95": [
+        0.4762,
+        0.8571
+      ],
+      "n": 21
+    },
+    "answered": {
+      "value": 0.9545,
+      "ci95": [
+        0.8636,
+        1.0
+      ],
+      "n": 22
+    },
+    "latency_ms": {
+      "p50": 383.1,
+      "p95": 757.3
+    }
+  },
+  "text_rag": {
+    "gold_table_in_top5_chunks": {
+      "value": 0.9091,
+      "ci95": [
+        0.7727,
+        1.0
+      ],
+      "n": 22
+    },
+    "numeric_upper_bound": {
+      "value": 0.8095,
+      "ci95": [
+        0.619,
+        0.9524
+      ],
+      "n": 21
+    },
+    "numeric_answer_written_in_context": {
+      "value": 0.8095,
+      "ci95": [
+        0.619,
+        0.9524
+      ],
+      "n": 21
+    }
+  },
+  "by_kind": {
+    "argmax": {
+      "n": 1,
+      "table_accuracy": 1.0,
+      "text_upper_bound": 1.0
+    },
+    "difference": {
+      "n": 2,
+      "table_accuracy": 0.0,
+      "text_upper_bound": 0.0
+    },
+    "lookup": {
+      "n": 18,
+      "table_accuracy": 0.7778,
+      "text_upper_bound": 0.9444
+    },
+    "sum": {
+      "n": 1,
+      "table_accuracy": 0.0,
+      "text_upper_bound": 0.0
+    }
+  },
+  "questions": [
+    {
+      "id": "real-000",
+      "kind": "lookup",
+      "question": "What was the population estimate of Texas in 2024?",
+      "gold": 31290831.0,
+      "pred": 31290831,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        103
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 686.4,
+      "sql": "SELECT t0.\"Population Estimate (as of July 1)\" AS answer FROM read_parquet(table 103: 'Annual Estimates of the Resident Population for the United S') t0 WHERE lower(trim(t0.\"Geographic Area\")) = lower(trim('Texas')) AND t0.\"year\" = 2024 LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-001",
+      "kind": "lookup",
+      "question": "What was the population estimate of California in 2021?",
+      "gold": 39142565.0,
+      "pred": 39142565,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        103
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 458.6,
+      "sql": "SELECT t0.\"Population Estimate (as of July 1)\" AS answer FROM read_parquet(table 103: 'Annual Estimates of the Resident Population for the United S') t0 WHERE lower(trim(t0.\"Geographic Area\")) = lower(trim('California')) AND t0.\"year\" = 2021 LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-002",
+      "kind": "lookup",
+      "question": "What was the population estimate of Vermont in 2022?",
+      "gold": 648142.0,
+      "pred": 648142,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        103
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 453.3,
+      "sql": "SELECT t0.\"Population Estimate (as of July 1)\" AS answer FROM read_parquet(table 103: 'Annual Estimates of the Resident Population for the United S') t0 WHERE lower(trim(t0.\"Geographic Area\")) = lower(trim('Vermont')) AND t0.\"year\" = 2022 LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-003",
+      "kind": "lookup",
+      "question": "What was the population estimate of Florida in 2023?",
+      "gold": 22904868.0,
+      "pred": 22904868,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        103
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 498.1,
+      "sql": "SELECT t0.\"Population Estimate (as of July 1)\" AS answer FROM read_parquet(table 103: 'Annual Estimates of the Resident Population for the United S') t0 WHERE lower(trim(t0.\"Geographic Area\")) = lower(trim('Florida')) AND t0.\"year\" = 2023 LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-004",
+      "kind": "difference",
+      "question": "How much did the population estimate of Texas change from 2020 to 2024?",
+      "gold": 2051261.0,
+      "pred": null,
+      "status": "no_answer",
+      "correct": false,
+      "planner": null,
+      "reason": "the rule-based planner could not express this question: a comparison needs two years or two named things to compare",
+      "degraded": [],
+      "gold_tables": [
+        103
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 1,
+      "latency_ms": 212.3,
+      "sql": null,
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": false
+    },
+    {
+      "id": "real-005",
+      "kind": "lookup",
+      "question": "What was the April 1, 2020 estimates base for Wyoming?",
+      "gold": 576844.0,
+      "pred": 576844,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        103
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 388.7,
+      "sql": "SELECT t0.\"April 1, 2020 Estimates Base\" AS answer FROM read_parquet(table 103: 'Annual Estimates of the Resident Population for the United S') t0 WHERE lower(trim(t0.\"Geographic Area\")) = lower(trim('Wyoming')) AND t0.\"year\" = 2020 LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-006",
+      "kind": "lookup",
+      "question": "How many deaths were there in Ohio from July 1, 2023 to July 1, 2024?",
+      "gold": 127000.0,
+      "pred": 59270,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        102
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 422.9,
+      "sql": "SELECT t0.\"Annual Change, July 1, 2023 to July 1, 2024 / Total Population Change\" AS answer FROM read_parquet(table 102: 'Annual and Cumulative Estimates of the Components of Residen') t0 WHERE lower(trim(t0.\"Geographic Area\")) = lower(trim('Ohio')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-007",
+      "kind": "lookup",
+      "question": "How many births were there in Texas from July 1, 2023 to July 1, 2024?",
+      "gold": 388115.0,
+      "pred": 562941,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        102
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 426.5,
+      "sql": "SELECT t0.\"Annual Change, July 1, 2023 to July 1, 2024 / Total Population Change\" AS answer FROM read_parquet(table 102: 'Annual and Cumulative Estimates of the Components of Residen') t0 WHERE lower(trim(t0.\"Geographic Area\")) = lower(trim('Texas')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-008",
+      "kind": "lookup",
+      "question": "What was net international migration to Florida from July 1, 2023 to July 1, 2024?",
+      "gold": 411322.0,
+      "pred": 411322,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        102
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 322.7,
+      "sql": "SELECT t0.\"Annual Change, July 1, 2023 to July 1, 2024 / Net Migration / International\" AS answer FROM read_parquet(table 102: 'Annual and Cumulative Estimates of the Components of Residen') t0 WHERE lower(trim(t0.\"Geographic Area\")) = lower(trim('Florida')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-009",
+      "kind": "lookup",
+      "question": "What was net domestic migration for New York from July 1, 2023 to July 1, 2024?",
+      "gold": -120917.0,
+      "pred": -120917,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        102
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 757.3,
+      "sql": "SELECT t0.\"Annual Change, July 1, 2023 to July 1, 2024 / Net Migration / Domestic\" AS answer FROM read_parquet(table 102: 'Annual and Cumulative Estimates of the Components of Residen') t0 WHERE lower(trim(t0.\"Geographic Area\")) = lower(trim('New York')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-010",
+      "kind": "lookup",
+      "question": "What was the median household income in Alaska in 2025?",
+      "gold": 102500.0,
+      "pred": 102500,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        104,
+        105
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 575.0,
+      "sql": "SELECT t0.\"Median income\" AS answer FROM read_parquet(table 104: 'Table H-8. Median Household Income by State: 1984 to 2025 \u2014 ') t0 WHERE lower(trim(t0.\"State\")) = lower(trim('Alaska')) AND t0.\"year\" = 2025 LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-011",
+      "kind": "argmax",
+      "question": "Which state had the highest median household income in 2025?",
+      "gold": "Massachusetts",
+      "pred": "Massachusetts",
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        104,
+        105
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 205.7,
+      "sql": "SELECT t0.\"State\" AS \"group_0\", sum(t0.\"Median income\") AS answer FROM read_parquet(table 104: 'Table H-8. Median Household Income by State: 1984 to 2025 \u2014 ') t0 WHERE t0.\"year\" = 2025 AND NOT coalesce(t0.\"is_total\", false) GROUP BY t0.\"State\" ORDER BY answer DESC NULLS LAST LIMIT 1",
+      "numeric": false,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-012",
+      "kind": "lookup",
+      "question": "What was the total receipts in 1950?",
+      "gold": 39443.0,
+      "pred": 39443,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        107
+      ],
+      "stage1_rank": 1,
+      "stage2_rank": 1,
+      "latency_ms": 762.8,
+      "sql": "SELECT sum(t0.\"Total Receipts / Total\") AS answer FROM read_parquet(table 108: 'Table 2.1 - RECEIPTS BY SOURCE: 1934 - 2029 \u2014 (in millions o') t0 WHERE lower(trim(t0.\"Fiscal Year\")) = lower(trim('1950')) AND lower(trim(t0.\"Fiscal Year\")) = lower(trim('1950'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": false,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-013",
+      "kind": "lookup",
+      "question": "What was the total surplus or deficit in 2009?",
+      "gold": -1412688.0,
+      "pred": -1412688,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        107
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 294.0,
+      "sql": "SELECT sum(t0.\"Total / Surplus or Deficit (-)\") AS answer FROM read_parquet(table 107: 'Table 1.1 - SUMMARY OF RECEIPTS, OUTLAYS, AND SURPLUSES OR D') t0 WHERE lower(trim(t0.\"Year\")) = lower(trim('2009')) AND lower(trim(t0.\"Year\")) = lower(trim('2009'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-014",
+      "kind": "lookup",
+      "question": "What was the total outlays in 2023?",
+      "gold": 6134672.0,
+      "pred": 6134672,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        107
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 383.1,
+      "sql": "SELECT sum(t0.\"Total / Outlays\") AS answer FROM read_parquet(table 107: 'Table 1.1 - SUMMARY OF RECEIPTS, OUTLAYS, AND SURPLUSES OR D') t0 WHERE lower(trim(t0.\"Year\")) = lower(trim('2023')) AND lower(trim(t0.\"Year\")) = lower(trim('2023'))",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-015",
+      "kind": "lookup",
+      "question": "What was the on-budget outlays in 1980?",
+      "gold": 477044.0,
+      "pred": 590941,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        107
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 375.0,
+      "sql": "SELECT t0.\"Total / Outlays\" AS answer FROM read_parquet(table 107: 'Table 1.1 - SUMMARY OF RECEIPTS, OUTLAYS, AND SURPLUSES OR D') t0 WHERE lower(trim(t0.\"Year\")) = lower(trim('1980')) AND lower(trim(t0.\"Year\")) = lower(trim('1980')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-016",
+      "kind": "difference",
+      "question": "How much higher were total outlays in 2020 than in 2019?",
+      "gold": 2106668.0,
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        107
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 1,
+      "latency_ms": 473.2,
+      "sql": "SELECT (SELECT CAST(sum(t0.\"Total / Outlays\") AS DOUBLE) FROM read_parquet(table 107: 'Table 1.1 - SUMMARY OF RECEIPTS, OUTLAYS, AND SURPLUSES OR D') t0 WHERE lower(trim(t0.\"Year\")) = lower(trim('2019')) AND lower(trim(t0.\"Year\")) = lower(trim('2020'))) - (SELECT CAST(sum(t0.\"Total / Outlays\") AS DOUBLE) FROM read_parquet(table 107: 'Table 1.1 - SUMMARY OF RECEIPTS, OUTLAYS, AND SURPLUSES OR D') t0 WHERE lower(trim(t0.\"Year\")) = lower(trim('2019')) AND lower(trim(t0.\"Year\")) = lower(trim('2019'))) AS answer",
+      "numeric": true,
+      "text_table_hit": false,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-017",
+      "kind": "lookup",
+      "question": "How much did the government collect in individual income taxes in 1990?",
+      "gold": 466884.0,
+      "pred": 466884,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        108
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 270.5,
+      "sql": "SELECT t0.\"Individual Income Taxes\" AS answer FROM read_parquet(table 108: 'Table 2.1 - RECEIPTS BY SOURCE: 1934 - 2029 \u2014 (in millions o') t0 WHERE lower(trim(t0.\"Fiscal Year\")) = lower(trim('1990')) AND lower(trim(t0.\"Fiscal Year\")) = lower(trim('1990')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-018",
+      "kind": "lookup",
+      "question": "How much did the government collect in corporation income taxes in 2020?",
+      "gold": 211845.0,
+      "pred": 211845,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        108
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 354.8,
+      "sql": "SELECT t0.\"Corporation Income Taxes\" AS answer FROM read_parquet(table 108: 'Table 2.1 - RECEIPTS BY SOURCE: 1934 - 2029 \u2014 (in millions o') t0 WHERE lower(trim(t0.\"Fiscal Year\")) = lower(trim('2020')) AND lower(trim(t0.\"Fiscal Year\")) = lower(trim('2020')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-019",
+      "kind": "lookup",
+      "question": "How much did the government collect in excise taxes in 1960?",
+      "gold": 11676.0,
+      "pred": 11676,
+      "status": "answered",
+      "correct": true,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        108
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 247.8,
+      "sql": "SELECT t0.\"Excise Taxes\" AS answer FROM read_parquet(table 108: 'Table 2.1 - RECEIPTS BY SOURCE: 1934 - 2029 \u2014 (in millions o') t0 WHERE lower(trim(t0.\"Fiscal Year\")) = lower(trim('1960')) AND lower(trim(t0.\"Fiscal Year\")) = lower(trim('1960')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-020",
+      "kind": "sum",
+      "question": "What were total corporation income taxes from 2015 to 2017 combined?",
+      "gold": 940416.0,
+      "pred": null,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        108
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 0,
+      "latency_ms": 273.8,
+      "sql": "SELECT sum(t0.\"Corporation Income Taxes\") AS answer FROM read_parquet(table 108: 'Table 2.1 - RECEIPTS BY SOURCE: 1934 - 2029 \u2014 (in millions o') t0 WHERE lower(trim(t0.\"Fiscal Year\")) = lower(trim('2015')) AND lower(trim(t0.\"Fiscal Year\")) = lower(trim('2015')) AND lower(trim(t0.\"Fiscal Year\")) = lower(trim('2017'))",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": false,
+      "text_answer_in_context": false,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": true,
+      "s2_at3": true,
+      "answered": true
+    },
+    {
+      "id": "real-021",
+      "kind": "lookup",
+      "question": "What were national defense outlays in 1945 in millions of dollars?",
+      "gold": 82965.0,
+      "pred": 92712,
+      "status": "answered",
+      "correct": false,
+      "planner": "rules",
+      "reason": null,
+      "degraded": [],
+      "gold_tables": [
+        109
+      ],
+      "stage1_rank": 0,
+      "stage2_rank": 1,
+      "latency_ms": 281.4,
+      "sql": "SELECT t0.\"Total / Outlays\" AS answer FROM read_parquet(table 107: 'Table 1.1 - SUMMARY OF RECEIPTS, OUTLAYS, AND SURPLUSES OR D') t0 WHERE lower(trim(t0.\"Year\")) = lower(trim('1945')) AND lower(trim(t0.\"Year\")) = lower(trim('1945')) LIMIT 20",
+      "numeric": true,
+      "text_table_hit": true,
+      "text_upper_bound": true,
+      "text_answer_in_context": true,
+      "s1_at1": true,
+      "s1_at3": true,
+      "s2_at1": false,
+      "s2_at3": true,
+      "answered": true
+    }
+  ]
+}

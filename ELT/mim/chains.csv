@@ -1,0 +1,24 @@
+restaurant_key,restaurant_name,cuisine,url_path
+chipotle,Chipotle,mexican,fastfoodmenuprices.com/chipotle-prices/
+taco-bell,Taco Bell,mexican,fastfoodmenuprices.com/taco-bell-prices/
+qdoba,Qdoba,mexican,fastfoodmenuprices.com/qdoba-prices/
+del-taco,Del Taco,mexican,fastfoodmenuprices.com/del-taco-prices/
+mcdonalds,McDonald's,burgers,fastfoodmenuprices.com/mcdonalds-prices/
+burger-king,Burger King,burgers,fastfoodmenuprices.com/burger-king-prices/
+wendys,Wendy's,burgers,fastfoodmenuprices.com/wendys-prices/
+five-guys,Five Guys,burgers,fastfoodmenuprices.com/five-guys-prices/
+in-n-out,In-N-Out Burger,burgers,fastfoodmenuprices.com/in-n-out-burger-prices/
+sonic,Sonic Drive-In,burgers,fastfoodmenuprices.com/sonic-prices/
+kfc,KFC,chicken,fastfoodmenuprices.com/kfc-prices/
+chick-fil-a,Chick-fil-A,chicken,fastfoodmenuprices.com/chick-fil-a-prices/
+popeyes,Popeyes,chicken,fastfoodmenuprices.com/popeyes-prices/
+dominos,Domino's,pizza,fastfoodmenuprices.com/dominos-prices/
+pizza-hut,Pizza Hut,pizza,fastfoodmenuprices.com/pizza-hut-prices/
+little-caesars,Little Caesars,pizza,fastfoodmenuprices.com/little-caesars-prices/
+subway,Subway,sandwiches,fastfoodmenuprices.com/subway-prices/
+jimmy-johns,Jimmy John's,sandwiches,fastfoodmenuprices.com/jimmy-johns-prices/
+arbys,Arby's,sandwiches,fastfoodmenuprices.com/arbys-prices/
+panera,Panera Bread,cafe,fastfoodmenuprices.com/panera-bread-prices/
+starbucks,Starbucks,cafe,fastfoodmenuprices.com/starbucks-prices/
+dunkin,Dunkin',cafe,fastfoodmenuprices.com/dunkin-donuts-prices/
+panda-express,Panda Express,chinese,fastfoodmenuprices.com/panda-express-prices/

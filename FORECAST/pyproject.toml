@@ -1,0 +1,69 @@
+[project]
+name = "freshcast"
+version = "0.1.0"
+description = "Ten thousand forecasts, always fresh: incremental Holt-Winters state served from cache, refit when accuracy slips"
+requires-python = ">=3.11"
+dependencies = [
+  "aiokafka>=0.11",
+  "asyncpg>=0.29",
+  "redis>=5.0",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "numpy>=1.26",
+  "prometheus-client>=0.20",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.24",
+  "hypothesis>=6.100",
+  "httpx>=0.27",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  # Reference implementation for the differential test of the Holt-Winters recursion. Never imported at runtime.
+  "statsmodels>=0.14",
+]
+
+[project.scripts]
+freshcast = "freshcast.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["freshcast"]
+
+[tool.setuptools.package-data]
+freshcast = ["migrations/*.sql", "lua/*.lua"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "RUF"]
+# S101: asserts are how tests and self-checks speak. S311: the generator wants a seeded PRNG, not a CSPRNG.
+# E501: the formatter owns line length; what it leaves long is SQL, which reads better whole.
+ignore = ["S101", "S311", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"scripts/*" = ["S"]
+# S608 flags SQL assembled from module-level constants. Every value in these files is a bind parameter.
+"freshcast/api.py" = ["S608"]
+"freshcast/store.py" = ["S608"]
+
+[tool.mypy]
+files = ["freshcast"]
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = ["integration: needs a real PostgreSQL, Redis and Kafka (FC_TEST_DSN, FC_TEST_REDIS, FC_TEST_KAFKA)"]

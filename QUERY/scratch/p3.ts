@@ -1,0 +1,10 @@
+import { open, rows, sqlPath } from '../pipeline/duck.ts';
+const R = process.env.LOCALAPPDATA + '/sql-dungeon/raw/';
+const db = await open(); const c = db.connect();
+const q = (s: string) => { const t = Date.now(); try { console.table(rows(c, s)); } catch (e) { console.log('ERR', (e as Error).message.slice(0, 300)); } console.log(Date.now() - t, 'ms'); };
+const rt = `read_csv(${sqlPath(R + 'title.ratings.tsv.gz')}, delim='\t', quote='', nullstr='\N', header=true)`;
+q(`select count(*), count(*) filter (numVotes>=10000) v10k, count(*) filter (numVotes>=25000) v25k, count(*) filter (numVotes>=50000) v50k from ${rt}`);
+q(`create table r as select * from ${rt} where numVotes >= 5000`);
+const bs = `read_csv(${sqlPath(R + 'title.basics.tsv.gz')}, delim='\t', quote='', nullstr='\N', header=true, all_varchar=true)`;
+q(`create table b as select * from ${bs} where tconst in (select tconst from r) or titleType='tvSeries'`);
+q(`select titleType, count(*) n, count(*) filter (tconst in (select tconst from r)) rated from b group by 1 order by 2 desc`);
