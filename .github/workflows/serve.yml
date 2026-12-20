@@ -3,9 +3,9 @@ name: serve
 # GitHub only runs workflows from the repository root, so this lives here and is scoped by path.
 on:
   push:
-    paths: ["SERVE/**", ".github/workflows/serve.yml"]
+    paths: ["DAY-21/SERVE/**", ".github/workflows/serve.yml"]
   pull_request:
-    paths: ["SERVE/**", ".github/workflows/serve.yml"]
+    paths: ["DAY-21/SERVE/**", ".github/workflows/serve.yml"]
 
 defaults:
   run:
@@ -65,14 +65,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: SERVE/web
+        working-directory: DAY-21/SERVE/web
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: SERVE/web/package-lock.json
+          cache-dependency-path: DAY-21/SERVE/web/package-lock.json
       - run: npm ci
       - run: npx tsc
       - run: npx vitest run --pool=threads

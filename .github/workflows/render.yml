@@ -3,9 +3,9 @@ name: render
 # GitHub only runs workflows from the repository root, so this lives here and is scoped by path.
 on:
   push:
-    paths: ["RENDER/**", ".github/workflows/render.yml"]
+    paths: ["DAY-10/RENDER/**", ".github/workflows/render.yml"]
   pull_request:
-    paths: ["RENDER/**", ".github/workflows/render.yml"]
+    paths: ["DAY-10/RENDER/**", ".github/workflows/render.yml"]
   # Manual: the batch projection job on the real dataset, then deploy the static site to Pages.
   workflow_dispatch:
     inputs:
@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: RENDER/pyproject.toml
+          cache-dependency-path: DAY-10/RENDER/pyproject.toml
       - run: pip install -e ".[ml,dev]"
       - run: ruff check .
       - run: ruff format --check .
@@ -47,14 +47,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: RENDER/web
+        working-directory: DAY-10/RENDER/web
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: RENDER/web/package-lock.json
+          cache-dependency-path: DAY-10/RENDER/web/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -78,18 +78,18 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: RENDER/pyproject.toml
+          cache-dependency-path: DAY-10/RENDER/pyproject.toml
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: RENDER/web/package-lock.json
+          cache-dependency-path: DAY-10/RENDER/web/package-lock.json
       - run: pip install -e ".[ml]"
       - run: python -m dots all
       - run: npm ci && npm run build && npx playwright install --with-deps chromium
-        working-directory: RENDER/web
+        working-directory: DAY-10/RENDER/web
       - run: npm run e2e
-        working-directory: RENDER/web
+        working-directory: DAY-10/RENDER/web
       - name: The assembled static site passes the outside-in check
         run: |
           python -m dots publish /tmp/site
@@ -100,7 +100,7 @@ jobs:
         if: failure()
         with:
           name: playwright-traces
-          path: RENDER/web/test-results
+          path: DAY-10/RENDER/web/test-results
 
   # Batch projection job + deploy. Manual, because fitting and placing a million rows takes about
   # an hour on a hosted runner. Intermediates are cached by their inputs, so a redeploy that only
@@ -130,20 +130,20 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: RENDER/pyproject.toml
+          cache-dependency-path: DAY-10/RENDER/pyproject.toml
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: RENDER/web/package-lock.json
+          cache-dependency-path: DAY-10/RENDER/web/package-lock.json
       - uses: actions/cache@v5
         with:
           path: /tmp/dots
-          key: render-data-${{ inputs.source }}-${{ inputs.synth_rows }}-${{ hashFiles('RENDER/dots/fetch.py', 'RENDER/dots/ingest.py', 'RENDER/dots/project.py') }}
+          key: render-data-${{ inputs.source }}-${{ inputs.synth_rows }}-${{ hashFiles('DAY-10/RENDER/dots/fetch.py', 'DAY-10/RENDER/dots/ingest.py', 'DAY-10/RENDER/dots/project.py') }}
       - run: pip install -e ".[ml]"
       - run: python -m dots all
       - run: npm ci && npm run build
-        working-directory: RENDER/web
+        working-directory: DAY-10/RENDER/web
       - run: python -m dots publish /tmp/site
       - uses: actions/upload-pages-artifact@v4
         with:

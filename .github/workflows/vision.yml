@@ -3,9 +3,9 @@ name: vision
 # GitHub only runs workflows from the repository root, so this lives here and is scoped by path.
 on:
   push:
-    paths: ["VISION/**", ".github/workflows/vision.yml"]
+    paths: ["DAY-08/VISION/**", ".github/workflows/vision.yml"]
   pull_request:
-    paths: ["VISION/**", ".github/workflows/vision.yml"]
+    paths: ["DAY-08/VISION/**", ".github/workflows/vision.yml"]
   # Manual: the full optimisation pipeline (downloads the dataset, trains, builds every package).
   workflow_dispatch:
 
@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: VISION/pyproject.toml
+          cache-dependency-path: DAY-08/VISION/pyproject.toml
       - run: pip install -e ".[ml,dev]" --extra-index-url https://download.pytorch.org/whl/cpu
       - run: ruff check .
       - run: ruff format --check .
@@ -39,14 +39,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: VISION/web
+        working-directory: DAY-08/VISION/web
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: VISION/web/package-lock.json
+          cache-dependency-path: DAY-08/VISION/web/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -104,8 +104,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: VISION/web/package-lock.json
-      - working-directory: VISION/web
+          cache-dependency-path: DAY-08/VISION/web/package-lock.json
+      - working-directory: DAY-08/VISION/web
         env:
           SQUEEZE_E2E_BASE_URL: http://localhost:8080
         run: |
@@ -142,4 +142,4 @@ jobs:
           name: packages
           path: |
             /tmp/squeeze/packages/
-            VISION/results/raw/pipeline-*.json
+            DAY-08/VISION/results/raw/pipeline-*.json

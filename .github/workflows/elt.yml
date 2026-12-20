@@ -3,12 +3,12 @@ name: elt
 # GitHub only runs workflows from the repository root, so this lives here and is scoped by path.
 on:
   push:
-    paths: ["ELT/**", ".github/workflows/elt.yml"]
+    paths: ["DAY-12/ELT/**", ".github/workflows/elt.yml"]
   pull_request:
-    paths: ["ELT/**", ".github/workflows/elt.yml"]
+    paths: ["DAY-12/ELT/**", ".github/workflows/elt.yml"]
   # The 16th of each month, after BLS has published the previous month's CPI: the Dagster job
   # for that month against the managed warehouse, then the report. Skipped until the warehouse
-  # secrets exist (see ELT/docs/OPERATIONS.md).
+  # secrets exist (see DAY-12/ELT/docs/OPERATIONS.md).
   schedule:
     - cron: "0 6 16 * *"
   workflow_dispatch:
@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: ELT/pyproject.toml
+          cache-dependency-path: DAY-12/ELT/pyproject.toml
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
@@ -70,7 +70,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: ELT/pyproject.toml
+          cache-dependency-path: DAY-12/ELT/pyproject.toml
       - run: pip install -e ".[dev]"
       - run: mim dbt deps
       # Real PostgreSQL, real dbt, real Dagster: migrations up/down/up, idempotent load, role
@@ -93,23 +93,23 @@ jobs:
           --health-cmd "pg_isready -U postgres" --health-interval 5s
           --health-timeout 3s --health-retries 20
     env:
-      MIM_DATA_DIR: ${{ github.workspace }}/ELT/data
+      MIM_DATA_DIR: ${{ github.workspace }}/DAY-12/ELT/data
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: ELT/pyproject.toml
+          cache-dependency-path: DAY-12/ELT/pyproject.toml
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ELT/report/package-lock.json
+          cache-dependency-path: DAY-12/ELT/report/package-lock.json
       - run: pip install -e ".[dev]"
       - run: mim dbt deps
       - run: mim db migrate && mim db set-passwords
-      # Seed: the archived chain captures and CPI files committed in ELT/data, plus generated
+      # Seed: the archived chain captures and CPI files committed in DAY-12/ELT/data, plus generated
       # city restaurants. FRED is asked for newer CPI but the build does not depend on it.
       - run: mim generate --per-city 6
       - run: mim collect cpi || echo "FRED unreachable; using the committed CPI files"
@@ -121,7 +121,7 @@ jobs:
       - name: dbt docs (lineage from raw snapshot to index)
         run: mim dbt docs generate --static
       - run: npm ci
-        working-directory: ELT/report
+        working-directory: DAY-12/ELT/report
       - name: Build the report as mim_reporter
         run: mim report sources && mim report build:strict
       - name: Assemble the site
@@ -130,19 +130,19 @@ jobs:
           cp -r report/build/. site/
           cp dbt/target/static_index.html site/lineage/index.html
       - name: End-to-end test of the primary journey, desktop and phone
-        working-directory: ELT/report
+        working-directory: DAY-12/ELT/report
         run: |
           npx playwright install --with-deps chromium
           npm run test:e2e
       - uses: actions/upload-artifact@v5
         with:
           name: site
-          path: ELT/site
+          path: DAY-12/ELT/site
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: measurements
-          path: ELT/docs/measurements
+          path: DAY-12/ELT/docs/measurements
 
   images:
     runs-on: ubuntu-latest
@@ -177,7 +177,7 @@ jobs:
       MIM_LOADER_URL: ${{ secrets.MIM_LOADER_URL }}
       MIM_TRANSFORMER_URL: ${{ secrets.MIM_TRANSFORMER_URL }}
       MIM_REPORTER_URL: ${{ secrets.MIM_REPORTER_URL }}
-      MIM_DATA_DIR: ${{ github.workspace }}/ELT/data
+      MIM_DATA_DIR: ${{ github.workspace }}/DAY-12/ELT/data
       DAGSTER_HOME: ${{ runner.temp }}/dagster
     steps:
       - name: Warehouse secrets present?
@@ -191,13 +191,13 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: ELT/pyproject.toml
+          cache-dependency-path: DAY-12/ELT/pyproject.toml
       - uses: actions/setup-node@v5
         if: steps.warehouse.outputs.configured == 'true'
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ELT/report/package-lock.json
+          cache-dependency-path: DAY-12/ELT/report/package-lock.json
       - name: Migrate, then materialise last month in Dagster
         if: steps.warehouse.outputs.configured == 'true'
         run: |
@@ -219,7 +219,7 @@ jobs:
           EVIDENCE_BUILD_DIR="./build$base" mim report build:strict
           mkdir -p "report/build$base/lineage"
           cp dbt/target/static_index.html "report/build$base/lineage/index.html"
-          echo "SITE_DIR=ELT/report/build$base" >> "$GITHUB_ENV"
+          echo "SITE_DIR=DAY-12/ELT/report/build$base" >> "$GITHUB_ENV"
       - uses: actions/upload-pages-artifact@v4
         if: steps.warehouse.outputs.configured == 'true'
         with:

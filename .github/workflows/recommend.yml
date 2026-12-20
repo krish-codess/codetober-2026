@@ -3,9 +3,9 @@ name: recommend
 # GitHub only runs workflows from the repository root, so this lives here and is scoped by path.
 on:
   push:
-    paths: ["RECOMMEND/**", ".github/workflows/recommend.yml"]
+    paths: ["DAY-21/RECOMMEND/**", ".github/workflows/recommend.yml"]
   pull_request:
-    paths: ["RECOMMEND/**", ".github/workflows/recommend.yml"]
+    paths: ["DAY-21/RECOMMEND/**", ".github/workflows/recommend.yml"]
 
 defaults:
   run:
@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: RECOMMEND/pyproject.toml
+          cache-dependency-path: DAY-21/RECOMMEND/pyproject.toml
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
@@ -55,7 +55,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: RECOMMEND/pyproject.toml
+          cache-dependency-path: DAY-21/RECOMMEND/pyproject.toml
       - run: pip install -e ".[dev]"
       - run: pytest -ra -m integration
 

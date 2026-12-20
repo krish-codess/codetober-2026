@@ -3,9 +3,9 @@ name: retrieve
 # GitHub only runs workflows from the repository root, so this lives here and is scoped by path.
 on:
   push:
-    paths: ["RETRIEVE/**", ".github/workflows/retrieve.yml"]
+    paths: ["DAY-21/RETRIEVE/**", ".github/workflows/retrieve.yml"]
   pull_request:
-    paths: ["RETRIEVE/**", ".github/workflows/retrieve.yml"]
+    paths: ["DAY-21/RETRIEVE/**", ".github/workflows/retrieve.yml"]
 
 defaults:
   run:
@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: RETRIEVE/pyproject.toml
+          cache-dependency-path: DAY-21/RETRIEVE/pyproject.toml
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
@@ -55,7 +55,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: RETRIEVE/pyproject.toml
+          cache-dependency-path: DAY-21/RETRIEVE/pyproject.toml
       - run: pip install -e ".[dev]"
       - run: psql "$TANT_DATABASE_URL" -c "CREATE EXTENSION IF NOT EXISTS vector"
       - run: python -m tant migrate
@@ -67,14 +67,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: RETRIEVE/web
+        working-directory: DAY-21/RETRIEVE/web
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: RETRIEVE/web/package-lock.json
+          cache-dependency-path: DAY-21/RETRIEVE/web/package-lock.json
       - run: npm ci
       - run: npx tsc
       - run: npx vitest run --pool=threads
