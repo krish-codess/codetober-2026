@@ -121,8 +121,8 @@ The Python suite includes a training smoke test, reproducible packaging, and the
 harness uploading to a real API process. The web suite covers the loading, empty, error,
 stale and partial states and keyboard use. `npm run e2e` drives a running stack in a browser.
 
-The workflow is [.github/workflows/vision.yml](../.github/workflows/vision.yml) at the
-repository root. Its benchmark gate runs on GitHub's x86-64 and arm64 runners and compares
+The workflow is [.github/workflows/vision.yml](.github/workflows/vision.yml) at the
+project root. Its benchmark gate runs on GitHub's x86-64 and arm64 runners and compares
 each model's latency *relative to the float student in the same job* with a committed
 baseline, since absolute milliseconds on shared runners mean little.
 

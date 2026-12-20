@@ -170,7 +170,7 @@ Errors always look like `{"error": {"code", "message", "request_id", "details"}}
 | `npx playwright test` | the primary journey on desktop and phone against the real API: ask a join question, see the answer, SQL and highlighted rows, open the source row | 2 passed (desktop, Pixel 7); screenshots in [docs/screenshots](docs/screenshots/) |
 | `tant eval --gate eval/gate.json` | the evaluation regression gate: fails the build if accuracy or table retrieval drops below the committed floors | passes at the committed numbers (floors 0.80 synthetic and 0.60 real numeric accuracy) |
 
-CI ([.github/workflows/retrieve.yml](../.github/workflows/retrieve.yml)) runs lint, format, mypy and unit tests; the
+CI ([.github/workflows/retrieve.yml](.github/workflows/retrieve.yml)) runs lint, format, mypy and unit tests; the
 integration suite and the evaluation gate against a pgvector service container; the web type check, tests and build;
 and both image builds. CI has not run on GitHub for this branch yet.
 

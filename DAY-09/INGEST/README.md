@@ -141,7 +141,7 @@ GHOST_DSN=<a seeded database> npm run e2e           # needs Chrome; starts the A
 | Failure injection | The sink process is killed mid-batch and restarted: nothing lost, nothing duplicated |
 | Component and end to end | Loading, empty, error, stale and partial states; keyboard paths; the primary journey in a browser at desktop and phone width; frame times with 20,000 vessels |
 
-CI (`.github/workflows/ingest.yml` at the repository root) is set up to run all of it on every push, with
+CI (`.github/workflows/ingest.yml` in this project) is set up to run all of it on every push, with
 PostGIS and Kafka as service containers; a missing dependency fails the build instead of skipping.
 
 ## Evidence
